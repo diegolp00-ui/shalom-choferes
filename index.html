@@ -256,10 +256,76 @@ html, body {
 }
 
 .swipe-row.open-programacion .swipe-btns,
-.swipe-row.open-escalas .swipe-btns {
+.swipe-row.open-escalas .swipe-btns,
+.swipe-row.open-gastos .swipe-btns {
   transform: translate3d(0, 0, 0) !important;
   z-index: 10 !important;
   pointer-events: auto !important;
+}
+
+/* Swipe multi-botón para rutas EN PROCESO (INGRESAR, GASTOS, RELEVOS) y Escalas (INGRESAR, INCIDENCIAS, OMITIR/CANCELAR) */
+.swipe-row.multi-3 .swipe-btns,
+.swipe-row.escala-multi-3 .swipe-btns {
+  width: 216px;
+}
+.swipe-row.multi-3 .swipe-btns button,
+.swipe-row.escala-multi-3 .swipe-btns button {
+  width: 72px;
+}
+.swipe-row.multi-3.open-programacion .swipe-body,
+.swipe-row.escala-multi-3.open-escalas .swipe-body {
+  transform: translate3d(-216px, 0, 0) !important;
+}
+
+.swipe-row.escala-multi-2 .swipe-btns {
+  width: 144px;
+}
+.swipe-row.escala-multi-2 .swipe-btns button {
+  width: 72px;
+}
+.swipe-row.escala-multi-2.open-escalas .swipe-body {
+  transform: translate3d(-144px, 0, 0) !important;
+}
+
+.swipe-row.gasto-swipe .swipe-btns {
+  width: 88px;
+}
+.swipe-row.gasto-swipe .swipe-btns button {
+  width: 88px;
+}
+.swipe-row.gasto-swipe.open-gastos .swipe-body {
+  transform: translate3d(-88px, 0, 0) !important;
+}
+
+/* Switch estilo Material Shalom (CONTADO / CRÉDITO) */
+.shalom-switch {
+  width: 44px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  border: 1px solid #cbd5e1;
+  position: relative;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.shalom-switch-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #335DA5;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.shalom-switch.is-credito {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+.shalom-switch.is-credito .shalom-switch-thumb {
+  transform: translateX(20px);
 }
 
 /* Inputs estilo Shalom */
@@ -461,9 +527,14 @@ html, body {
 
       <!-- Banner Asistente de Capacitación (Paso a Paso) -->
       <div id="training-guide-banner" class="training-assistant-banner" style="display: none;">
-        <div class="flex items-center space-x-2 truncate">
-          <span class="step-pill">GUÍA</span>
+        <div class="flex items-center space-x-2 min-w-0 flex-1">
+          <span class="step-pill shrink-0">GUÍA</span>
           <span id="guia-step-text" class="truncate font-semibold text-[11px]">Ingresa con tu DNI (Usuario = DNI, Clave = DNI).</span>
+        </div>
+        <div id="guide-module-tabs" class="flex items-center space-x-1 ml-2 shrink-0">
+          <button type="button" onclick="app.setGuideModule('M1')" id="btn-guide-m1" class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-amber-500 text-white shadow-sm">M1</button>
+          <button type="button" onclick="app.setGuideModule('M2')" id="btn-guide-m2" class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-white/15 text-blue-100 hover:bg-white/25">M2</button>
+          <button type="button" onclick="app.setGuideModule('M3')" id="btn-guide-m3" class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-white/15 text-blue-100 hover:bg-white/25">M3</button>
         </div>
       </div>
 
@@ -633,9 +704,17 @@ html, body {
             <!-- TARJETA RUTA IDA -->
             <div id="card-p02-ida" class="swipe-row rounded-xl shadow-sm border border-slate-200">
               <div class="swipe-btns">
-                <button onclick="app.actionProgramacionIngresar('IDA')" class="bg-[#2196F3] hover:bg-[#1E88E5] text-white px-2 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
+                <button id="btn-swipe-ida-ingresar" onclick="app.actionProgramacionIngresar('IDA')" class="bg-[#2196F3] hover:bg-[#1E88E5] text-white px-2 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
                   <i class="fa-solid fa-arrow-right text-sm"></i>
                   <span>INGRESAR</span>
+                </button>
+                <button id="btn-swipe-ida-gastos" onclick="app.openGastosFromRoute('IDA')" class="hidden bg-[#388e3c] hover:bg-[#2e7d32] text-white px-1 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
+                  <i class="fa-solid fa-dollar-sign text-sm"></i>
+                  <span>GASTOS</span>
+                </button>
+                <button id="btn-swipe-ida-relevos" onclick="app.openRelevosInfo('IDA')" class="hidden bg-[#1976D2] hover:bg-[#1565C0] text-white px-1 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
+                  <i class="fa-solid fa-id-card text-sm"></i>
+                  <span>RELEVOS</span>
                 </button>
               </div>
 
@@ -666,7 +745,7 @@ html, body {
                 </div>
 
                 <div class="grid grid-cols-2 text-[10px] text-blue-700 font-mono pt-0.5 border-t border-slate-100">
-                  <div>GALONES: <b class="text-slate-800">0</b></div>
+                  <div>GALONES: <b id="lbl-p02-ida-galones" class="text-slate-800">0</b></div>
                   <div class="text-right">DIF. KM: <b id="lbl-p02-ida-difkm" class="text-slate-800">0</b></div>
                 </div>
 
@@ -683,6 +762,14 @@ html, body {
                 <button id="btn-swipe-ret-ingresar" onclick="app.actionProgramacionIngresar('RET')" class="bg-[#2196F3] hover:bg-[#1E88E5] text-white px-2 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
                   <i class="fa-solid fa-arrow-right text-sm"></i>
                   <span>INGRESAR</span>
+                </button>
+                <button id="btn-swipe-ret-gastos" onclick="app.openGastosFromRoute('RET')" class="hidden bg-[#388e3c] hover:bg-[#2e7d32] text-white px-1 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
+                  <i class="fa-solid fa-dollar-sign text-sm"></i>
+                  <span>GASTOS</span>
+                </button>
+                <button id="btn-swipe-ret-relevos" onclick="app.openRelevosInfo('RET')" class="hidden bg-[#1976D2] hover:bg-[#1565C0] text-white px-1 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
+                  <i class="fa-solid fa-id-card text-sm"></i>
+                  <span>RELEVOS</span>
                 </button>
               </div>
 
@@ -713,7 +800,7 @@ html, body {
                 </div>
 
                 <div class="grid grid-cols-2 text-[10px] text-blue-700 font-mono pt-0.5 border-t border-slate-100">
-                  <div>GALONES: <b class="text-slate-800">0</b></div>
+                  <div>GALONES: <b id="lbl-p02-ret-galones" class="text-slate-800">0</b></div>
                   <div class="text-right">DIF. KM: <b id="lbl-p02-ret-difkm" class="text-slate-800">0</b></div>
                 </div>
 
@@ -772,19 +859,19 @@ html, body {
 
           <!-- Menú desplegable de 3 puntos -->
           <div id="dropdown-p04-menu" class="hidden absolute top-12 right-2 bg-app-dropdown text-white shadow-2xl rounded-lg py-1.5 w-48 z-50 fade-in text-xs font-medium border border-blue-900">
-            <button onclick="app.goToHojaRuta()" class="w-full text-left px-3.5 py-2 hover:bg-white/10 flex items-center space-x-2.5 text-amber-300 font-bold">
+            <button id="btn-menu-hoja-ruta" onclick="app.goToHojaRuta()" class="w-full text-left px-3.5 py-2 hover:bg-white/10 flex items-center space-x-2.5 text-amber-300 font-bold">
               <i class="fa-solid fa-clipboard-list w-4"></i>
               <span>Hoja de ruta</span>
             </button>
-            <button onclick="soundFx.tap(); app.closeDropdown();" class="w-full text-left px-3.5 py-2 hover:bg-white/10 flex items-center space-x-2.5">
+            <button id="btn-menu-gastos" onclick="app.goToGastosMenu()" class="w-full text-left px-3.5 py-2 hover:bg-white/10 flex items-center space-x-2.5">
               <i class="fa-solid fa-dollar-sign text-blue-300 w-4"></i>
               <span>Gastos</span>
             </button>
-            <button onclick="soundFx.tap(); app.closeDropdown();" class="w-full text-left px-3.5 py-2 hover:bg-white/10 flex items-center space-x-2.5">
+            <button id="btn-menu-relevos" onclick="app.openRelevosInfo()" class="w-full text-left px-3.5 py-2 hover:bg-white/10 flex items-center space-x-2.5">
               <i class="fa-solid fa-id-card text-blue-300 w-4"></i>
               <span>Relevos</span>
             </button>
-            <button onclick="soundFx.tap(); app.closeDropdown();" class="w-full text-left px-3.5 py-2 hover:bg-white/10 flex items-center space-x-2.5">
+            <button id="btn-menu-demora" onclick="app.goToDemora()" class="w-full text-left px-3.5 py-2 hover:bg-white/10 flex items-center space-x-2.5">
               <i class="fa-solid fa-clock text-blue-300 w-4"></i>
               <span>Demora</span>
             </button>
@@ -859,7 +946,7 @@ html, body {
 
                 <div>
                   <label class="block text-[10px] font-bold text-blue-600 uppercase">MONTO INICIAL</label>
-                  <input type="text" value="0.00" class="app-input w-full text-xs font-mono text-slate-400" readonly>
+                  <input type="text" id="input-p04-monto-inicio" value="0.00" class="app-input w-full text-xs font-mono text-slate-600" readonly>
                 </div>
               </div>
 
@@ -920,7 +1007,7 @@ html, body {
 
                 <div>
                   <label class="block text-[10px] font-bold text-blue-600 uppercase">MONTO FINAL</label>
-                  <input type="text" value="0" class="app-input w-full text-xs font-mono text-slate-400" readonly>
+                  <input type="text" id="input-p04-monto-fin" value="0" class="app-input w-full text-xs font-mono text-slate-600" readonly>
                 </div>
               </div>
 
@@ -1387,6 +1474,429 @@ html, body {
           </div>
         </div>
 
+        <!-- =================== VISTA: MENÚ DE GASTOS (MÓDULO 2 & 3) =================== -->
+        <div id="view-gastos-menu" class="hidden flex-1 min-h-0 overflow-hidden flex flex-col fade-in bg-white">
+          <header class="bg-app-header text-white px-3 py-2.5 shadow flex items-center justify-between z-10 shrink-0">
+            <div class="flex items-center space-x-2 truncate">
+              <button onclick="app.backFromGastosMenu()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10">
+                <i class="fa-solid fa-arrow-left text-base"></i>
+              </button>
+              <div class="truncate">
+                <h1 class="text-sm font-bold leading-tight">Gastos</h1>
+                <p id="gastos-menu-subtitle" class="text-[10px] text-blue-200 truncate">BFS-863 - IDA - HUACHIPA CO...</p>
+              </div>
+            </div>
+            <button id="btn-gastos-menu-list" onclick="app.openListaGastos(null)" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10" title="Ver lista de gastos">
+              <i class="fa-solid fa-bars text-base"></i>
+            </button>
+          </header>
+
+          <div class="scroll-area p-4 space-y-3 text-xs pb-20">
+            <div>
+              <h2 class="text-xs font-black text-slate-800 uppercase tracking-wide">REGISTRAR GASTOS</h2>
+              <p class="text-[11px] text-slate-500">Seleccione un tipo de gasto</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 pt-1">
+              <button id="btn-gasto-cat-peaje" onclick="app.selectCategoriaGasto('PEAJE')" class="interactive-btn bg-app-btnMenu hover:bg-blue-600 text-white rounded-xl p-2.5 flex flex-col items-center justify-center space-y-1.5 shadow-sm aspect-square">
+                <img src="assets/images/iconos7.png" alt="Peaje" class="w-9 h-9 object-contain" style="filter: brightness(0) invert(1);">
+                <span class="text-[10px] font-medium uppercase leading-tight text-center">PEAJE</span>
+              </button>
+
+              <button id="btn-gasto-cat-grifo" onclick="app.selectCategoriaGasto('GRIFO')" class="interactive-btn bg-app-btnMenu hover:bg-blue-600 text-white rounded-xl p-2.5 flex flex-col items-center justify-center space-y-1.5 shadow-sm aspect-square">
+                <img src="assets/images/iconos5.png" alt="Grifo" class="w-9 h-9 object-contain" style="filter: brightness(0) invert(1);">
+                <span class="text-[10px] font-medium uppercase leading-tight text-center">GRIFO</span>
+              </button>
+
+              <button id="btn-gasto-cat-balanza" onclick="app.selectCategoriaGasto('BALANZA')" class="interactive-btn bg-app-btnMenu hover:bg-blue-600 text-white rounded-xl p-2.5 flex flex-col items-center justify-center space-y-1.5 shadow-sm aspect-square">
+                <img src="assets/images/iconos3.png" alt="Balanza" class="w-9 h-9 object-contain" style="filter: brightness(0) invert(1);">
+                <span class="text-[10px] font-medium uppercase leading-tight text-center">BALANZA</span>
+              </button>
+
+              <button id="btn-gasto-cat-viaticos" onclick="app.selectCategoriaGasto('VIATICOS')" class="interactive-btn bg-app-btnMenu hover:bg-blue-600 text-white rounded-xl p-2.5 flex flex-col items-center justify-center space-y-1.5 shadow-sm aspect-square">
+                <img src="assets/images/iconos6.png" alt="Viáticos" class="w-9 h-9 object-contain" style="filter: brightness(0) invert(1);">
+                <span class="text-[10px] font-medium uppercase leading-tight text-center">VIATICOS</span>
+              </button>
+
+              <button id="btn-gasto-cat-lavado" onclick="app.selectCategoriaGasto('LAVADO')" class="interactive-btn bg-app-btnMenu hover:bg-blue-600 text-white rounded-xl p-2.5 flex flex-col items-center justify-center space-y-1.5 shadow-sm aspect-square">
+                <img src="assets/images/iconos4.png" alt="Lavado" class="w-9 h-9 object-contain" style="filter: brightness(0) invert(1);">
+                <span class="text-[10px] font-medium uppercase leading-tight text-center">LAVADO</span>
+              </button>
+
+              <button id="btn-gasto-cat-mantenimiento" onclick="app.selectCategoriaGasto('MANTENIMIENTO')" class="interactive-btn bg-app-btnMenu hover:bg-blue-600 text-white rounded-xl p-2.5 flex flex-col items-center justify-center space-y-1.5 shadow-sm aspect-square">
+                <img src="assets/images/iconos2.png" alt="Mantenimiento" class="w-9 h-9 object-contain" style="filter: brightness(0) invert(1);">
+                <span class="text-[9px] font-medium uppercase leading-tight text-center">MANTENIMIENTO</span>
+              </button>
+
+              <button id="btn-gasto-cat-balsa" onclick="app.selectCategoriaGasto('BALSA')" class="interactive-btn bg-app-btnMenu hover:bg-blue-600 text-white rounded-xl p-2.5 flex flex-col items-center justify-center space-y-1.5 shadow-sm aspect-square">
+                <img src="assets/images/icono_olas.png" alt="Balsa" class="w-9 h-9 object-contain" style="filter: brightness(0) invert(1);">
+                <span class="text-[10px] font-medium uppercase leading-tight text-center">BALSA</span>
+              </button>
+
+              <button id="btn-gasto-cat-urea" onclick="app.selectCategoriaGasto('UREA')" class="interactive-btn bg-app-btnMenu hover:bg-blue-600 text-white rounded-xl p-2.5 flex flex-col items-center justify-center space-y-1.5 shadow-sm aspect-square">
+                <img src="assets/images/urea.png" alt="Urea" class="w-9 h-9 object-contain" style="filter: brightness(0) invert(1);">
+                <span class="text-[10px] font-medium uppercase leading-tight text-center">UREA</span>
+              </button>
+
+              <button id="btn-gasto-cat-parchado" onclick="app.selectCategoriaGasto('PARCHADO')" class="interactive-btn bg-app-btnMenu hover:bg-blue-600 text-white rounded-xl p-2.5 flex flex-col items-center justify-center space-y-1.5 shadow-sm aspect-square">
+                <img src="assets/images/llanta_parchada.png" alt="Parchado" class="w-9 h-9 object-contain" style="filter: brightness(0) invert(1);">
+                <span class="text-[10px] font-medium uppercase leading-tight text-center">PARCHADO</span>
+              </button>
+
+              <button id="btn-gasto-cat-conductor" onclick="app.selectCategoriaGasto('GASTO CONDUCTOR')" class="interactive-btn bg-app-btnMenu hover:bg-blue-600 text-white rounded-xl p-2.5 flex flex-col items-center justify-center space-y-1.5 shadow-sm aspect-square">
+                <img src="assets/images/driver.png" alt="Gasto Conductor" class="w-9 h-9 object-contain" style="filter: brightness(0) invert(1);">
+                <span class="text-[9px] font-medium uppercase leading-tight text-center">GASTO CONDUCTOR</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- =================== VISTA: FORMULARIO REGISTRO / EDICIÓN DE GASTO =================== -->
+        <div id="view-gasto-form" class="hidden flex-1 min-h-0 overflow-hidden flex flex-col fade-in bg-white">
+          <header class="bg-app-header text-white px-3 py-2.5 shadow flex items-center justify-between z-10 shrink-0">
+            <div class="flex items-center space-x-2 truncate">
+              <button onclick="app.backFromGastoForm()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10">
+                <i class="fa-solid fa-arrow-left text-base"></i>
+              </button>
+              <div class="truncate">
+                <h1 id="gasto-form-header-title" class="text-sm font-bold leading-tight">Registro de Gasto</h1>
+                <p id="gasto-form-header-dni" class="text-[10px] text-blue-200 truncate">99999999</p>
+              </div>
+            </div>
+            <button onclick="app.openListaGastos(app.state.currentGastoCategory)" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10" title="Ver historial de gastos">
+              <i class="fa-solid fa-list text-base"></i>
+            </button>
+          </header>
+
+          <div class="scroll-area p-4 space-y-3 text-xs pb-24">
+            <!-- Categoría y Switch CONTADO / CRÉDITO -->
+            <div class="flex items-center justify-between">
+              <h2 id="gasto-form-cat-label" class="text-sm font-bold text-app-header uppercase tracking-wide">PEAJE</h2>
+              <div class="flex items-center space-x-2">
+                <button type="button" id="btn-gasto-modalidad-toggle" onclick="app.toggleGastoModalidad()" class="shalom-switch" aria-label="Cambiar modalidad de pago">
+                  <span class="shalom-switch-thumb"></span>
+                </button>
+                <span id="lbl-gasto-modalidad" class="text-[11px] font-semibold text-slate-700 uppercase">CONTADO</span>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-slate-500">Registre el comprobante del gasto.</p>
+
+            <!-- Tipo Documento y Fecha -->
+            <div id="box-gasto-doc-fecha" class="flex items-center space-x-3">
+              <div id="wrap-gasto-tipodoc" class="w-24 shrink-0">
+                <select id="select-gasto-tipodoc" onchange="app.onGastoTipoDocChange(this.value)" class="w-full px-2.5 py-2 bg-slate-100 border border-slate-300 rounded-md text-xs font-semibold text-slate-700 outline-none">
+                  <option value="FA">FA</option>
+                  <option value="BV">BV</option>
+                  <option value="TK">TK</option>
+                </select>
+              </div>
+              <div class="flex items-center space-x-2 text-[11px]">
+                <i class="fa-regular fa-calendar text-slate-700 text-base"></i>
+                <div>
+                  <span class="block text-[9px] font-bold text-slate-500 uppercase leading-none">FECHA</span>
+                  <span id="gasto-form-datetime" class="font-bold text-slate-800 font-mono text-[11px]">2026-07-09 17:03:18</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tarjeta Gris de Campos -->
+            <div class="bg-[#F4F6F9] border border-slate-200/80 rounded-xl p-3.5 space-y-3">
+              <!-- DNI Conductor (VIATICOS / GASTO CONDUCTOR) -->
+              <div id="box-gasto-dni" class="hidden">
+                <select id="select-gasto-dni" class="w-full px-2.5 py-2 bg-slate-200/80 border border-slate-300 rounded text-xs font-semibold text-slate-800 outline-none"></select>
+              </div>
+
+              <!-- Serie y N° Documento -->
+              <div id="box-gasto-serie-num" class="grid grid-cols-12 gap-3">
+                <div id="wrap-gasto-serie" class="col-span-4">
+                  <label class="block text-[10px] font-bold text-blue-600 uppercase mb-0.5">SERIE</label>
+                  <input type="text" id="input-gasto-serie" maxlength="8" placeholder="" class="app-input w-full text-xs font-mono uppercase">
+                </div>
+                <div id="wrap-gasto-numdoc" class="col-span-8">
+                  <label class="block text-[10px] font-bold text-blue-600 uppercase mb-0.5">N° DOCUMENTO</label>
+                  <input type="text" id="input-gasto-numdoc" maxlength="12" placeholder="" class="app-input w-full text-xs font-mono">
+                </div>
+              </div>
+
+              <!-- Proveedor Estándar (PEAJE y otros) -->
+              <div id="box-gasto-proveedor">
+                <label class="block text-[10px] font-bold text-blue-600 uppercase mb-1">PROVEEDOR</label>
+                <button type="button" id="btn-gasto-proveedor-picker" onclick="app.openProveedorModal()" class="w-full px-3 py-2 bg-slate-200/80 hover:bg-slate-200 border border-slate-300 rounded-md text-left text-xs text-slate-700 flex items-center justify-between">
+                  <span id="lbl-gasto-proveedor" class="truncate">Seleccione</span>
+                  <i class="fa-solid fa-caret-down text-slate-600 ml-2 shrink-0"></i>
+                </button>
+              </div>
+
+              <!-- RUC + Selector Proveedor Combustible (GRIFO) -->
+              <div id="box-gasto-ruc-grifo" class="hidden grid grid-cols-12 gap-2 items-end">
+                <div class="col-span-5">
+                  <label class="block text-[10px] font-bold text-blue-600 uppercase mb-0.5">RUC</label>
+                  <input type="text" id="input-gasto-ruc-readonly" placeholder="" class="app-input w-full text-xs font-mono text-slate-700" readonly>
+                </div>
+                <div class="col-span-7">
+                  <button type="button" id="btn-gasto-grifo-picker" onclick="app.openProveedorModal('GRIFO')" class="w-full px-2.5 py-2 bg-slate-200/80 hover:bg-slate-200 border border-slate-300 rounded-md text-left text-[11px] text-slate-700 flex items-center justify-between">
+                    <span id="lbl-gasto-grifo-prov" class="truncate">Seleccione</span>
+                    <i class="fa-solid fa-caret-down text-slate-600 ml-1 shrink-0"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Galones + Costo/Galon + Monto (GRIFO / UREA) -->
+              <div id="box-gasto-combustible-row" class="hidden grid grid-cols-3 gap-2.5 items-end">
+                <div>
+                  <label class="block text-[10px] font-bold text-blue-600 uppercase mb-0.5">GALONES</label>
+                  <input type="number" step="0.001" id="input-gasto-galones" oninput="app.recalcGrifoCostoGalon()" placeholder="" class="app-input w-full text-xs font-mono">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-blue-600 uppercase mb-0.5">COSTO/GALON</label>
+                  <input type="number" step="0.01" id="input-gasto-costogalon" placeholder="0" class="app-input w-full text-xs font-mono text-slate-600">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-blue-600 uppercase mb-0.5">MONTO</label>
+                  <input type="number" step="0.01" id="input-gasto-monto-grifo" oninput="app.recalcGrifoCostoGalon()" placeholder="0" class="app-input w-full text-xs font-mono">
+                </div>
+              </div>
+
+              <!-- Monto Estándar (PEAJE / VIATICOS / otros) -->
+              <div id="box-gasto-monto-std">
+                <label class="block text-[10px] font-bold text-blue-600 uppercase mb-0.5">MONTO</label>
+                <input type="number" step="0.01" id="input-gasto-monto" placeholder="" class="app-input w-full text-xs font-mono">
+              </div>
+
+              <!-- KM (GRIFO) -->
+              <div id="box-gasto-km" class="hidden">
+                <label class="block text-[10px] font-bold text-blue-600 uppercase mb-0.5">KM</label>
+                <input type="text" inputmode="numeric" id="input-gasto-km" maxlength="7" oninput="app.onGastoKmInput(this)" placeholder="" class="app-input w-full text-xs font-mono">
+                <div class="text-right text-[9px] text-slate-400 font-mono mt-0.5"><span id="lbl-gasto-km-count">0/7</span></div>
+              </div>
+
+              <!-- Observaciones -->
+              <div>
+                <label class="block text-[10px] font-bold text-blue-600 uppercase mb-0.5">OBSERVACIONES</label>
+                <input type="text" id="input-gasto-obs" placeholder="" class="app-input w-full text-xs">
+              </div>
+            </div>
+
+            <!-- Visor interactivo de Ticket Físico de Práctica (solo visible en GRIFO) -->
+            <div id="box-grifo-practice-wrapper" class="hidden">
+              <button type="button" onclick="app.toggleGrifoPracticeTicket()" class="w-full py-2 px-3 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 rounded-lg text-[11px] font-bold flex items-center justify-between">
+                <span class="flex items-center space-x-1.5">
+                  <i class="fa-solid fa-receipt text-amber-600"></i>
+                  <span>Ver Comprobante de Práctica (Diésel / GNV-GNL)</span>
+                </span>
+                <i id="icon-grifo-ticket-chevron" class="fa-solid fa-chevron-down text-[10px]"></i>
+              </button>
+
+              <div id="grifo-practice-ticket" class="hidden mt-2 bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
+                <div class="flex space-x-1.5">
+                  <button type="button" id="tab-ticket-diesel" onclick="app.setGrifoPracticeMode('DIESEL')" class="flex-1 py-1.5 rounded text-[10px] font-bold bg-app-header text-white">Diésel (Galones)</button>
+                  <button type="button" id="tab-ticket-gnv" onclick="app.setGrifoPracticeMode('GNV')" class="flex-1 py-1.5 rounded text-[10px] font-bold bg-white text-slate-700 border border-slate-300">GNV / GNL (m³)</button>
+                </div>
+
+                <div id="ticket-content-diesel" class="bg-white border border-dashed border-slate-300 rounded p-2.5 font-mono text-[10px] text-slate-800 space-y-0.5">
+                  <div class="font-bold text-center border-b border-slate-200 pb-1">NOTA DE DESPACHO 0729-00075978</div>
+                  <div>RUC: 20512528458 - COESTI S.A.</div>
+                  <div>PRODUCTO: MAX-D DIESEL B5 S50 UV</div>
+                  <div class="font-bold text-blue-700">CANTIDAD: 142.070 GAL</div>
+                  <div>PRECIO: S/ 22.920 | TOTAL: <b>S/ 3,256.24</b></div>
+                  <div id="ticket-hint-diesel" class="hidden text-[10px] font-sans text-emerald-700 bg-emerald-50 p-1.5 rounded mt-1">
+                    <b>Guía Diésel:</b> Coloca la cantidad de galones tal cual figura en el ticket (<b>142.070</b>).
+                  </div>
+                </div>
+
+                <div id="ticket-content-gnv" class="hidden bg-white border border-dashed border-slate-300 rounded p-2.5 font-mono text-[10px] text-slate-800 space-y-0.5">
+                  <div class="font-bold text-center border-b border-slate-200 pb-1">VALE DE DESPACHO N° 938 - GNV/GNL</div>
+                  <div>RUC: 20601717591 - INVERSIONES CHICLAYO E HIJOS S.A.C.</div>
+                  <div>PRODUCTO: G.N.V.L. | UND: KG/M3</div>
+                  <div class="font-bold text-rose-700">CANTIDAD: 575.00 m³</div>
+                  <div>TOTAL: <b>S/ 1,788.26</b></div>
+                  <div id="ticket-hint-gnv" class="hidden text-[10px] font-sans text-amber-800 bg-amber-100/80 p-1.5 rounded mt-1">
+                    <b>Guía GNV/GNL:</b> Divide los m³ entre <b>3.785</b> para obtener galones: 575 ÷ 3.785 = <b>151.92</b>.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Preview Foto Comprobante -->
+            <div id="box-gasto-foto-preview" class="hidden space-y-1">
+              <span class="block text-[10px] font-bold text-blue-600 uppercase">FOTO DE COMPROBANTE</span>
+              <div class="flex flex-col items-start space-y-1">
+                <img id="img-gasto-foto-thumb" src="" alt="Comprobante" class="w-20 h-24 rounded-md border border-slate-300 object-cover bg-slate-100">
+                <button type="button" onclick="app.removeGastoFoto()" class="text-[11px] text-slate-600 hover:text-red-600 font-semibold pl-3">Eliminar</button>
+              </div>
+            </div>
+
+            <!-- Botón Adjuntar Foto -->
+            <button type="button" id="btn-gasto-adjuntar-foto" onclick="app.openArchivoOrigenModal('GASTO')" class="interactive-btn w-full py-2.5 bg-[#78828c] hover:bg-slate-600 text-white font-semibold rounded-md text-[11px] shadow uppercase">
+              ADJUNTAR FOTO DEL COMPROBANTE
+            </button>
+
+            <!-- Barra Inferior de Acciones -->
+            <div class="flex items-center space-x-2 pt-1">
+              <button type="button" onclick="app.clearCurrentGastoForm()" class="interactive-btn w-11 h-10 bg-app-fucsia hover:bg-pink-700 text-white rounded-md shadow flex items-center justify-center shrink-0" title="Limpiar formulario">
+                <i class="fa-solid fa-trash text-sm"></i>
+              </button>
+              <button type="button" id="btn-submit-gasto" onclick="app.submitGastoForm()" class="interactive-btn flex-1 h-10 bg-app-header hover:bg-blue-900 text-white font-bold rounded-md text-xs shadow uppercase">
+                REGISTRAR GASTO
+              </button>
+              <button type="button" id="btn-qr-gasto" onclick="app.scanQrGastoDemo()" class="interactive-btn w-11 h-10 bg-app-header hover:bg-blue-900 text-white rounded-md shadow flex items-center justify-center shrink-0" title="Escanear QR del comprobante">
+                <i class="fa-solid fa-qrcode text-base"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- =================== VISTA: LISTA DE GASTOS =================== -->
+        <div id="view-lista-gastos" class="hidden flex-1 min-h-0 overflow-hidden flex flex-col fade-in bg-app-bg">
+          <header class="bg-app-header text-white px-3 py-2.5 shadow flex items-center justify-between z-10 shrink-0">
+            <div class="flex items-center space-x-2 truncate">
+              <button onclick="app.backFromListaGastos()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10">
+                <i class="fa-solid fa-arrow-left text-base"></i>
+              </button>
+              <div class="truncate">
+                <h1 class="text-sm font-bold leading-tight">Lista de gastos</h1>
+                <p id="lista-gastos-subtitle" class="text-[10px] text-blue-200 truncate">99999999</p>
+              </div>
+            </div>
+            <button onclick="app.goToGastosMenu()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10" title="Nuevo gasto">
+              <i class="fa-solid fa-plus text-base"></i>
+            </button>
+          </header>
+
+          <div id="lista-gastos-container" class="scroll-area p-2.5 space-y-2.5 pb-24"></div>
+        </div>
+
+        <!-- =================== VISTA: REGISTRO DE DEMORA (MÓDULO 3) =================== -->
+        <div id="view-demora" class="hidden flex-1 min-h-0 overflow-hidden flex flex-col fade-in bg-white">
+          <header class="bg-app-header text-white px-3 py-2.5 shadow flex items-center justify-between z-10 shrink-0">
+            <div class="flex items-center space-x-2 truncate">
+              <button onclick="app.backFromDemora()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10">
+                <i class="fa-solid fa-arrow-left text-base"></i>
+              </button>
+              <div class="truncate">
+                <h1 class="text-sm font-bold leading-tight">Registro de demora</h1>
+                <p id="demora-header-dni" class="text-[10px] text-blue-200 truncate">99999999</p>
+              </div>
+            </div>
+            <button onclick="app.openListaDemoras()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10" title="Lista de demoras">
+              <i class="fa-solid fa-bars text-base"></i>
+            </button>
+          </header>
+
+          <div class="scroll-area p-4 space-y-3 text-xs pb-24">
+            <h2 class="text-sm font-bold text-app-header uppercase">DEMORA</h2>
+
+            <!-- Tarjetas INICIO y FIN -->
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" id="btn-demora-inicio" onclick="app.submitInicioDemora()" class="interactive-btn bg-[#2196F3] hover:bg-[#1E88E5] text-white rounded-lg p-3 relative text-left shadow-sm min-h-[76px]">
+                <span class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#283593] text-white flex items-center justify-center text-[10px] shadow">
+                  <i id="icon-demora-inicio" class="fa-solid fa-pencil"></i>
+                </span>
+                <div class="flex items-center space-x-2">
+                  <i class="fa-solid fa-bus text-base opacity-95"></i>
+                  <div>
+                    <div class="text-xs font-bold uppercase leading-tight">INICIO</div>
+                    <div id="demora-inicio-fecha" class="text-[10px] font-mono opacity-95 live-date-label">2026-07-09</div>
+                    <div id="demora-inicio-hora" class="text-[10px] font-mono opacity-95 live-time-label">17:56:49</div>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" id="btn-demora-fin" onclick="app.promptFinDemora()" class="interactive-btn bg-[#D86B8B] hover:bg-[#c95b7b] text-white rounded-lg p-3 relative text-left shadow-sm min-h-[76px]">
+                <span class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#283593] text-white flex items-center justify-center text-[10px] shadow">
+                  <i class="fa-solid fa-pencil"></i>
+                </span>
+                <div class="flex items-center space-x-2">
+                  <i class="fa-solid fa-truck text-base opacity-95"></i>
+                  <div>
+                    <div class="text-xs font-bold uppercase leading-tight">FIN</div>
+                    <div id="demora-fin-fecha" class="text-[10px] font-mono opacity-95 live-date-label">2026-07-09</div>
+                    <div id="demora-fin-hora" class="text-[10px] font-mono opacity-95 live-time-label">17:56:49</div>
+                  </div>
+                </div>
+              </button>
+            </div>
+
+            <!-- Selectores y Campos de Demora -->
+            <div class="bg-[#F4F6F9] border border-slate-200/80 rounded-xl p-3.5 space-y-3">
+              <div>
+                <select id="select-demora-tipo" onchange="app.onDemoraTipoChange(this.value)" class="w-full px-2.5 py-2.5 bg-slate-200/80 border border-slate-300 rounded text-xs text-slate-800 outline-none">
+                  <option value="">Seleccione tipo de demora</option>
+                  <option value="Demora De Terminales">Demora De Terminales</option>
+                  <option value="Demora De Tránsito">Demora De Tránsito</option>
+                  <option value="Demora De Transporte">Demora De Transporte</option>
+                  <option value="Demora Por Fiscalización">Demora Por Fiscalización</option>
+                </select>
+              </div>
+
+              <div>
+                <select id="select-demora-motivo" onchange="app.updateGuiaPaso()" class="w-full px-2.5 py-2.5 bg-slate-200/80 border border-slate-300 rounded text-xs text-slate-800 outline-none">
+                  <option value="">Seleccione motivo de la demora</option>
+                  <option value="Fallas mecánicas">Fallas mecánicas</option>
+                  <option value="Demora por abastecimiento grifo">Demora por abastecimiento grifo</option>
+                  <option value="Demora por alimentación">Demora por alimentación</option>
+                  <option value="Apoyo a otra unidad">Apoyo a otra unidad</option>
+                  <option value="Falla de sistema para marcar llegada">Falla de sistema para marcar llegada</option>
+                  <option value="Falla de sistema para marcar salida">Falla de sistema para marcar salida</option>
+                  <option value="Demora por salud">Demora por salud</option>
+                  <option value="Error de planificación">Error de planificación</option>
+                  <option value="Pinchadura de llantas">Pinchadura de llantas</option>
+                  <option value="Demora por abastecimiento úrea">Demora por abastecimiento úrea</option>
+                  <option value="Demora por Lavado">Demora por Lavado</option>
+                </select>
+              </div>
+
+              <div>
+                <select id="select-demora-origen" class="w-full px-2.5 py-2.5 bg-slate-200/80 border border-slate-300 rounded text-xs text-slate-800 outline-none">
+                  <option value="">Seleccione terminal de salida</option>
+                </select>
+              </div>
+
+              <div>
+                <select id="select-demora-destino" class="w-full px-2.5 py-2.5 bg-slate-200/80 border border-slate-300 rounded text-xs text-slate-800 outline-none">
+                  <option value="">Seleccione terminal de llegada</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-bold text-blue-600 uppercase mb-0.5">OBSERVACIONES</label>
+                <input type="text" id="input-demora-obs" placeholder="" class="app-input w-full text-xs">
+              </div>
+
+              <!-- Preview Foto Demora -->
+              <div id="box-demora-foto-preview" class="hidden space-y-1">
+                <span class="block text-[10px] font-bold text-blue-600 uppercase">EVIDENCIA DE DEMORA</span>
+                <div class="flex items-center space-x-3">
+                  <img id="img-demora-foto-thumb" src="" alt="Evidencia demora" class="w-16 h-16 rounded border border-slate-300 object-cover">
+                  <button type="button" onclick="app.removeDemoraFoto()" class="text-[11px] text-rose-600 font-semibold">Eliminar</button>
+                </div>
+              </div>
+
+              <button type="button" onclick="app.openArchivoOrigenModal('DEMORA')" class="interactive-btn w-full py-2.5 bg-[#78828c] hover:bg-slate-600 text-white font-semibold rounded-md text-[11px] shadow uppercase">
+                ADJUNTAR EVIDENCIA
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- =================== VISTA: LISTA DE DEMORAS =================== -->
+        <div id="view-lista-demoras" class="hidden flex-1 min-h-0 overflow-hidden flex flex-col fade-in bg-app-bg">
+          <header class="bg-app-header text-white px-3 py-2.5 shadow flex items-center justify-between z-10 shrink-0">
+            <div class="flex items-center space-x-2 truncate">
+              <button onclick="app.showScreen('DEMORA')" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10">
+                <i class="fa-solid fa-arrow-left text-base"></i>
+              </button>
+              <div class="truncate">
+                <h1 class="text-sm font-bold leading-tight">Lista de demoras</h1>
+                <p id="lista-demoras-subtitle" class="text-[10px] text-blue-200 truncate">99999999</p>
+              </div>
+            </div>
+          </header>
+
+          <div id="lista-demoras-container" class="scroll-area p-2.5 space-y-2.5 pb-24"></div>
+        </div>
+
       </div> <!-- Fin #screen-container -->
 
       <!-- =================== MODALES Y POPUPS =================== -->
@@ -1602,17 +2112,18 @@ html, body {
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-[10px] font-bold text-blue-600 uppercase mb-1">Tipo</label>
-              <select class="w-full p-1 border border-slate-300 rounded text-[11px] bg-slate-50">
-                <option selected>BOTELLA</option>
-                <option>CABLE</option>
-                <option>PLÁSTICO</option>
+              <select id="select-p09-tipo" class="w-full p-1.5 border border-slate-300 rounded text-[11px] bg-slate-50">
+                <option value="" selected>Seleccione</option>
+                <option value="Inspección">Inspección</option>
+                <option value="Descarga en agencia">Descarga en agencia</option>
               </select>
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-blue-600 uppercase mb-1">Orientacion</label>
-              <select class="w-full p-1 border border-slate-300 rounded text-[11px] bg-slate-50">
-                <option selected>HORIZONTAL</option>
-                <option>VERTICAL</option>
+              <label class="block text-[10px] font-bold text-blue-600 uppercase mb-1">Orientación</label>
+              <select id="select-p09-orientacion" class="w-full p-1.5 border border-slate-300 rounded text-[11px] bg-slate-50">
+                <option value="" selected>Seleccione</option>
+                <option value="Lateral">Lateral</option>
+                <option value="Posterior">Posterior</option>
               </select>
             </div>
           </div>
@@ -1680,19 +2191,34 @@ html, body {
         </div>
       </div>
 
-      <!-- Modal Videos Informativos (Drive) -->
+      <!-- Modal Videos Informativos (Drive - 3 Módulos Oficiales) -->
       <div id="modal-videos" class="hidden absolute inset-0 bg-black/70 z-50 flex items-center justify-center p-4 fade-in modal-backdrop">
-        <div class="bg-white rounded-2xl w-full max-w-xs shadow-2xl p-5 space-y-4 text-xs text-center">
-          <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto text-xl">
+        <div class="bg-white rounded-2xl w-full max-w-xs shadow-2xl p-5 space-y-3 text-xs text-center">
+          <div class="w-11 h-11 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto text-lg">
             <i class="fa-solid fa-play"></i>
           </div>
-          <h3 class="font-bold text-app-header text-sm">Material de Apoyo - Videos</h3>
-          <p class="text-[11px] text-slate-600">
-            Acceda a la carpeta compartida en Google Drive con videos explicativos de Distribución.
+          <h3 class="font-bold text-app-header text-sm">Manual Oficial - 3 Módulos</h3>
+          <p class="text-[11px] text-slate-600 leading-snug">
+            Revisa los 3 videos paso a paso para registrar correctamente tus viajes, gastos, demoras y abastecimientos.
           </p>
-          <div class="pt-2 space-y-2">
-            <a href="https://drive.google.com/drive/folders/162YYOkyVzUGWAzM6jjA-OKrcsh674FFV?usp=sharing" target="_blank" rel="noopener" class="block w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg text-xs shadow">
-              <i class="fa-brands fa-google-drive mr-1"></i> Abrir Google Drive
+          <div class="pt-1 space-y-2 text-left">
+            <a href="https://drive.google.com/file/d/1V0pYqopmb2WpSIXRNZRvGlJMaulLdoRb/view?usp=drivesdk" target="_blank" rel="noopener" class="flex items-center space-x-2.5 w-full p-2.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-900 font-bold rounded-lg text-[11px]">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-600 shrink-0"></span>
+              <span class="flex-1 leading-tight">MÓDULO 1 – Inicio, cierre de rutas y escalas</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-rose-600"></i>
+            </a>
+            <a href="https://drive.google.com/file/d/1fhOo8ObvtBa-gcjlln7nnerSa0MGFWkf/view?usp=drivesdk" target="_blank" rel="noopener" class="flex items-center space-x-2.5 w-full p-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold rounded-lg text-[11px]">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0"></span>
+              <span class="flex-1 leading-tight">MÓDULO 2 – Registro de gastos, peajes y viáticos</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-emerald-600"></i>
+            </a>
+            <a href="https://drive.google.com/file/d/1da3Rt2paJqfvB5CNn2JRek4J6wPSjaPk/view?usp=drivesdk" target="_blank" rel="noopener" class="flex items-center space-x-2.5 w-full p-2.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 font-bold rounded-lg text-[11px]">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0"></span>
+              <span class="flex-1 leading-tight">MÓDULO 3 – Demoras y abastecimiento de grifo</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-blue-600"></i>
+            </a>
+            <a href="https://drive.google.com/drive/folders/162YYOkyVzUGWAzM6jjA-OKrcsh674FFV?usp=sharing" target="_blank" rel="noopener" class="block w-full py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg text-[11px] shadow text-center">
+              <i class="fa-brands fa-google-drive mr-1"></i> Carpeta Completa Drive
             </a>
             <button onclick="document.getElementById('modal-videos').classList.add('hidden')" class="w-full py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-xs">
               Cerrar
@@ -1719,6 +2245,141 @@ html, body {
               Cerrar
             </button>
           </div>
+        </div>
+      </div>
+
+      <!-- Modal Selector de Archivo: Cámara / Galería (igual a Videos 2 y 3) -->
+      <div id="modal-archivo-origen" class="hidden absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-6 fade-in modal-backdrop">
+        <div class="bg-white rounded-md w-full max-w-[270px] shadow-2xl p-5 space-y-4 text-left text-xs">
+          <h3 class="font-bold text-slate-900 text-sm">Seleccione archivo</h3>
+          <div class="space-y-3 text-slate-700 font-medium">
+            <button type="button" onclick="app.chooseArchivoOrigen('CAMARA')" class="w-full flex items-center justify-between py-1.5 px-1 hover:bg-slate-50 rounded">
+              <span>Cámara</span>
+              <i class="fa-solid fa-camera text-slate-500 text-base"></i>
+            </button>
+            <button type="button" onclick="app.chooseArchivoOrigen('GALERIA')" class="w-full flex items-center justify-between py-1.5 px-1 hover:bg-slate-50 rounded border-t border-slate-100 pt-2.5">
+              <span>Galería</span>
+              <i class="fa-regular fa-image text-slate-500 text-base"></i>
+            </button>
+          </div>
+          <div class="flex justify-end pt-1">
+            <button type="button" onclick="document.getElementById('modal-archivo-origen').classList.add('hidden')" class="text-[#1976D2] font-bold text-xs uppercase px-2 py-1">
+              CANCELAR
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input file oculto para Galería real + modal rápido de comprobantes de muestra -->
+      <input type="file" id="input-gasto-file-gallery" accept="image/*" class="hidden" onchange="app.onGalleryFileSelected(event)">
+      <div id="modal-galeria-picker" class="hidden absolute inset-0 bg-black/70 z-50 flex items-center justify-center p-4 fade-in modal-backdrop">
+        <div class="bg-white rounded-xl w-full max-w-xs shadow-2xl p-4 space-y-3 text-xs">
+          <div class="flex justify-between items-center border-b pb-2">
+            <h3 class="font-bold text-app-header text-sm">Galería de Comprobantes</h3>
+            <button type="button" onclick="document.getElementById('modal-galeria-picker').classList.add('hidden')" class="text-slate-400 hover:text-slate-700">
+              <i class="fa-solid fa-xmark text-base"></i>
+            </button>
+          </div>
+          <button type="button" onclick="document.getElementById('input-gasto-file-gallery').click()" class="w-full py-2.5 bg-app-header hover:bg-blue-900 text-white font-bold rounded-lg text-xs flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-upload"></i>
+            <span>Subir imagen desde el dispositivo</span>
+          </button>
+          <div class="text-[10px] font-bold text-slate-500 uppercase pt-1">O usar comprobante simulado:</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="app.pickSampleReceipt('PEAJE')" class="p-2 border border-slate-200 hover:border-blue-500 rounded-lg bg-slate-50 text-center space-y-1">
+              <i class="fa-solid fa-receipt text-blue-600 text-lg"></i>
+              <span class="block text-[10px] font-bold text-slate-700">Ticket Peaje / Viático</span>
+            </button>
+            <button type="button" onclick="app.pickSampleReceipt('GRIFO')" class="p-2 border border-slate-200 hover:border-blue-500 rounded-lg bg-slate-50 text-center space-y-1">
+              <i class="fa-solid fa-gas-pump text-emerald-600 text-lg"></i>
+              <span class="block text-[10px] font-bold text-slate-700">Comprobante Grifo</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Buscador de Proveedores (RUC o Razón Social) -->
+      <div id="modal-proveedor-search" class="hidden absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-4 fade-in modal-backdrop">
+        <div class="bg-white rounded-xl w-full max-w-xs shadow-2xl p-4 space-y-3 text-xs flex flex-col max-h-[75vh]">
+          <div class="flex items-center justify-between border-b pb-2 shrink-0">
+            <h3 class="font-bold text-app-header text-xs uppercase">Seleccionar Proveedor</h3>
+            <button type="button" onclick="document.getElementById('modal-proveedor-search').classList.add('hidden')" class="text-slate-400 hover:text-slate-700">
+              <i class="fa-solid fa-xmark text-base"></i>
+            </button>
+          </div>
+          <div class="relative shrink-0">
+            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
+            <input type="text" id="input-proveedor-search-query" oninput="app.renderProveedorList(this.value)" placeholder="Buscar por RUC o Razón Social" class="w-full pl-8 pr-3 py-2 border border-slate-300 rounded-md text-xs outline-none focus:border-blue-500">
+          </div>
+          <div id="proveedor-search-list" class="overflow-y-auto flex-1 divide-y divide-slate-100 max-h-64"></div>
+        </div>
+      </div>
+
+      <!-- Modal Confirmación de Gasto (Registrar / Actualizar) -->
+      <div id="modal-confirm-gasto" class="hidden absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-6 fade-in modal-backdrop">
+        <div class="bg-white rounded-md w-full max-w-[290px] shadow-2xl p-5 space-y-4 text-left text-xs">
+          <h3 id="modal-confirm-gasto-title" class="font-bold text-slate-900 text-sm">Registrar Gasto</h3>
+          <p id="modal-confirm-gasto-msg" class="text-slate-600 text-xs leading-relaxed">
+            ¿Está seguro de querer registrar el gasto de S/. 0.00?
+          </p>
+          <div class="flex justify-end space-x-4 pt-1">
+            <button type="button" onclick="document.getElementById('modal-confirm-gasto').classList.add('hidden')" class="text-slate-600 font-semibold text-xs px-2 py-1">
+              Cancelar
+            </button>
+            <button type="button" onclick="app.confirmSubmitGasto()" class="text-[#1976D2] font-bold text-xs px-2 py-1">
+              Confirmar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Alerta Nativa Android (Demoras / Validaciones de UI nativas) -->
+      <div id="modal-android-alert" class="hidden absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-6 fade-in modal-backdrop">
+        <div class="bg-white rounded-md w-full max-w-[280px] shadow-2xl p-5 space-y-4 text-left text-xs">
+          <h3 id="modal-android-alert-title" class="font-bold text-slate-900 text-sm">Alerta</h3>
+          <p id="modal-android-alert-msg" class="text-slate-700 text-xs leading-relaxed"></p>
+          <div class="flex justify-end space-x-4 pt-1">
+            <button type="button" id="btn-android-alert-cancel" onclick="app.closeAndroidAlert(false)" class="hidden text-slate-600 font-bold text-xs uppercase px-2 py-1">
+              CANCELAR
+            </button>
+            <button type="button" id="btn-android-alert-ok" onclick="app.closeAndroidAlert(true)" class="text-[#1976D2] font-bold text-xs uppercase px-2 py-1">
+              OK
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Incidencia rápida de Escala -->
+      <div id="modal-incidencia-escala" class="hidden absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-5 fade-in modal-backdrop">
+        <div class="bg-white rounded-xl w-full max-w-xs shadow-2xl p-4 space-y-3 text-xs">
+          <h3 id="modal-incidencia-title" class="font-bold text-app-header text-sm">Registrar Incidencia</h3>
+          <select id="select-incidencia-tipo" class="w-full p-2 border border-slate-300 rounded text-xs bg-slate-50">
+            <option value="Congestión en terminal">Congestión en terminal</option>
+            <option value="Demora en descarga/embarque">Demora en descarga/embarque</option>
+            <option value="Cierre de vía / Tránsito">Cierre de vía / Tránsito</option>
+            <option value="Otra incidencia">Otra incidencia</option>
+          </select>
+          <textarea id="input-incidencia-obs" rows="2" placeholder="Detalle de la incidencia..." class="w-full p-2 border border-slate-300 rounded text-xs"></textarea>
+          <div class="flex justify-end space-x-3">
+            <button type="button" onclick="document.getElementById('modal-incidencia-escala').classList.add('hidden')" class="px-3 py-1.5 text-app-fucsia font-bold text-xs">Cancelar</button>
+            <button type="button" onclick="app.submitIncidenciaEscala()" class="px-4 py-1.5 bg-app-header text-white font-bold rounded-lg text-xs">Guardar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Informativo de Relevos -->
+      <div id="modal-relevo-info" class="hidden absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-5 fade-in modal-backdrop">
+        <div class="bg-white rounded-xl w-full max-w-xs shadow-2xl p-4 space-y-3 text-xs">
+          <h3 class="font-bold text-app-header text-sm flex items-center space-x-2">
+            <i class="fa-solid fa-id-card text-blue-600"></i>
+            <span>Relevos de Ruta</span>
+          </h3>
+          <p id="modal-relevo-text" class="text-[11px] text-slate-600 leading-relaxed">
+            No se han asignado conductores de relevo para esta programación.
+          </p>
+          <button type="button" onclick="document.getElementById('modal-relevo-info').classList.add('hidden')" class="w-full py-2 bg-app-header text-white font-bold rounded-lg text-xs">
+            Aceptar
+          </button>
         </div>
       </div>
 
@@ -2519,6 +3180,44 @@ const KNOWN_DRIVERS = {
   }
 };
 
+const PROVEEDORES_CATALOG = [
+  // Peajes / Concesionarias Viales
+  { ruc: '20511465061', name: 'CONCESIONARIA VIAL DEL PERU S.A', tipo: 'PEAJE' },
+  { ruc: '20523947957', name: 'CONCESIONARIA VIAL DEL SOL S.A', tipo: 'PEAJE' },
+  { ruc: '20557644416', name: 'CONCESIONARIA VIAL SIERRA NORTE S.A.', tipo: 'PEAJE' },
+  { ruc: '20369377142', name: 'RED VIAL 5 S.A.', tipo: 'PEAJE' },
+  { ruc: '20505269650', name: 'AUTOPISTA DEL NORTE S.A.C.', tipo: 'PEAJE' },
+  { ruc: '20509198207', name: 'RUTAS DE LIMA S.A.C.', tipo: 'PEAJE' },
+  { ruc: '20524627310', name: 'LIMA EXPRESA S.A.C.', tipo: 'PEAJE' },
+  { ruc: '20514659675', name: 'DEVIANDES PERU S.A.C.', tipo: 'PEAJE' },
+  { ruc: '20517372587', name: 'COVIPERU S.A.', tipo: 'PEAJE' },
+  { ruc: '20508843683', name: 'SURVIAL S.A.', tipo: 'PEAJE' },
+  // Grifos / Combustible (Diésel, GNV, GNL)
+  { ruc: '20601717591', name: 'INVERSIONES CHICLAYO E HIJOS S.A.C.', tipo: 'GRIFO' },
+  { ruc: '20566041857', name: 'ARRESTALDI COMBUSTIBLES S.A.C.', tipo: 'GRIFO' },
+  { ruc: '20512528458', name: 'COESTI S.A. (PRIMAX)', tipo: 'GRIFO' },
+  { ruc: '20100128218', name: 'PETROLEOS DEL PERU - PETROPERU S.A.', tipo: 'GRIFO' },
+  { ruc: '20330033313', name: 'REPSOL COMERCIAL S.A.C.', tipo: 'GRIFO' },
+  { ruc: '20504743307', name: 'GAZEL PERU S.A.C. (GNV / GNL)', tipo: 'GRIFO', isGas: true },
+  { ruc: '20516724749', name: 'EVA ENERGY S.A.C. (GNL)', tipo: 'GRIFO', isGas: true },
+  { ruc: '20600978251', name: 'ESTACION DE SERVICIOS SAN JOSE S.A.C.', tipo: 'GRIFO' },
+  // Otros servicios de ruta
+  { ruc: '20602451120', name: 'AUTOPARTES LIMPIAR S.A.C.', tipo: 'OTROS' },
+  { ruc: '20611837265', name: 'BALBOA MOTORS S.A.C.', tipo: 'OTROS' },
+  { ruc: '20548123901', name: 'SERVICIOS GENERALES RUTA PERU S.A.C.', tipo: 'OTROS' }
+];
+
+const TERMINALES_LIST = [
+  'HUACHIPA CO',
+  'MAGDALENA DEL MAR',
+  'AV. LA MARINA',
+  'OVALO HUANCHACO CO',
+  'EMANCIPACION CO DOS DE MAYO',
+  'AV MEXICO CO',
+  'AV. LAS PALMERAS',
+  'TRUJILLO'
+];
+
 function getFreshRoutes(isDemo) {
   return {
     IDA: {
@@ -2529,7 +3228,11 @@ function getFreshRoutes(isDemo) {
       kmFin: '',
       candados: '',
       candadosFin: '',
+      montoInicial: 0,
       evidenciaAdjuntada: false,
+      gastos: [],
+      demoras: [],
+      grifoSinDemoraLogged: false,
       escalas: [
         { name: 'HUACHIPA CO', isOrigin: true, isDest: false, status: 'PENDIENTE', km: '', llegada: null, salida: null, precinto: '2', embarcados: 97, grt: 95, llegadaPrev: '--:--', salidaPrev: '12:50' },
         { name: 'MAGDALENA DEL MAR', isOrigin: false, isDest: false, status: 'PENDIENTE', km: '', llegada: null, salida: null, precinto: '', embarcados: 0, grt: 0, llegadaPrev: '13:00', salidaPrev: '13:10' },
@@ -2544,7 +3247,11 @@ function getFreshRoutes(isDemo) {
       kmFin: '',
       candados: '',
       candadosFin: '',
+      montoInicial: 0,
       evidenciaAdjuntada: false,
+      gastos: [],
+      demoras: [],
+      grifoSinDemoraLogged: false,
       escalas: [
         { name: 'AV. LA MARINA', isOrigin: true, isDest: false, status: 'PENDIENTE', km: '', llegada: null, salida: null, precinto: '', embarcados: 370, grt: 368, llegadaPrev: '--:--', salidaPrev: '15:00' },
         { name: 'HUACHIPA CO', isOrigin: false, isDest: true, status: 'PENDIENTE', km: '', llegada: null, salida: null, precinto: '', embarcados: 0, grt: 0, llegadaPrev: '15:30', salidaPrev: '--:--' }
@@ -2567,9 +3274,25 @@ const app = {
     driverCelular: '',
     fotoTomada: false,
     fotoDataUrl: null,
+    photoTarget: 'ESCALA',
     modoGuiado: false,
+    guideModule: 'M1',
     currentStepIdx: 1,
     cameraStream: null,
+    gastosReturnScreen: 'P04',
+    listaGastosFilter: null,
+    listaGastosReturnScreen: 'GASTOS-MENU',
+    currentGastoCategory: 'PEAJE',
+    editingGastoId: null,
+    gastoModalidad: 'CONTADO',
+    gastoProveedorSelected: null,
+    gastoFotoUrl: null,
+    grifoPracticeMode: 'DIESEL',
+    grifoTicketUsed: false,
+    activeDemoraId: null,
+    demoraFotoUrl: null,
+    incidenciaEscalaIdx: 0,
+    androidAlertCallback: null,
     profiles: {},
     routes: getFreshRoutes(false)
   },
@@ -2587,7 +3310,7 @@ const app = {
     if ('caches' in window) {
       caches.keys().then(keys => {
         keys.forEach(k => {
-          if (k !== 'shalom-choferes-v22') {
+          if (k !== 'shalom-choferes-v23') {
             caches.delete(k);
           }
         });
@@ -2644,6 +3367,8 @@ const app = {
         document.querySelectorAll('.live-time-label').forEach(el => {
           el.innerText = fullTimeStr;
         });
+        const gastoDt = document.getElementById('gasto-form-datetime');
+        if (gastoDt) gastoDt.innerText = `${dateStr} ${fullTimeStr}`;
         const r = this.state.routes[this.state.activeRouteKey];
         if (r && r.status === 'PENDIENTE') {
           const p04InFecha = document.getElementById('p04-inicio-fecha');
@@ -2978,7 +3703,7 @@ const app = {
     if (p02IdaPlaca) p02IdaPlaca.innerText = placa;
     if (p02RetPlaca) p02RetPlaca.innerText = placa;
 
-    // Resetear badges de tarjetas en P02
+    // Resetear badges y botones swipe de tarjetas en P02
     const badgeIda = document.getElementById('badge-p02-ida');
     if (badgeIda) {
       badgeIda.innerText = 'PENDIENTE';
@@ -2996,6 +3721,12 @@ const app = {
     if (difIda) difIda.innerText = '0';
     const difRet = document.getElementById('lbl-p02-ret-difkm');
     if (difRet) difRet.innerText = '0';
+    const galIda = document.getElementById('lbl-p02-ida-galones');
+    if (galIda) galIda.innerText = '0';
+    const galRet = document.getElementById('lbl-p02-ret-galones');
+    if (galRet) galRet.innerText = '0';
+    this.updateRouteSwipeActions('IDA');
+    this.updateRouteSwipeActions('RET');
 
     // Datos de Chofer 1 en P04 (Inicio y Fin de Ruta)
     const p04Dni = document.getElementById('p04-driver-dni');
@@ -3048,6 +3779,10 @@ const app = {
 
     this.state.activeRouteKey = 'IDA';
     this.state.selectedEscalaIdx = 0;
+    this.state.activeDemoraId = null;
+    this.state.editingGastoId = null;
+    this.removeDemoraFoto();
+    this.removeGastoFoto();
     this.state.routes = getFreshRoutes(this.state.isDemoMode);
     this.syncDriverUI();
     this.renderPerfilView();
@@ -3072,7 +3807,8 @@ const app = {
     soundFx.tap();
     const allScreens = [
       'login', 'p01', 'p02', 'p04', 'p05', 'p07',
-      'perfil', 'cargueros', 'pdf', 'cdtalleres', 'lavado', 'grifos', 'manifiesto', 'evaluaciones'
+      'perfil', 'cargueros', 'pdf', 'cdtalleres', 'lavado', 'grifos', 'manifiesto', 'evaluaciones',
+      'gastos-menu', 'gasto-form', 'lista-gastos', 'demora', 'lista-demoras'
     ];
     allScreens.forEach(s => {
       const el = document.getElementById(`view-${s}`);
@@ -3153,12 +3889,36 @@ const app = {
     }
   },
 
+  setGuideModule(mod) {
+    soundFx.tap();
+    this.state.guideModule = mod;
+    ['M1', 'M2', 'M3'].forEach(m => {
+      const btn = document.getElementById(`btn-guide-${m.toLowerCase()}`);
+      if (!btn) return;
+      if (m === mod) {
+        btn.className = 'px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-amber-500 text-white shadow-sm';
+      } else {
+        btn.className = 'px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-white/15 text-blue-100 hover:bg-white/25';
+      }
+    });
+    // Si estamos en ticket de práctica grifo, mostrar hint en modo guiado
+    const hintD = document.getElementById('ticket-hint-diesel');
+    const hintG = document.getElementById('ticket-hint-gnv');
+    if (hintD) hintD.classList.toggle('hidden', !this.state.modoGuiado);
+    if (hintG) hintG.classList.toggle('hidden', !this.state.modoGuiado);
+    this.updateGuiaPaso();
+  },
+
   toggleModoGuiado() {
     this.state.modoGuiado = !this.state.modoGuiado;
     const banner = document.getElementById('training-guide-banner');
     if (banner) {
       banner.style.display = this.state.modoGuiado ? 'flex' : 'none';
     }
+    const hintD = document.getElementById('ticket-hint-diesel');
+    const hintG = document.getElementById('ticket-hint-gnv');
+    if (hintD) hintD.classList.toggle('hidden', !this.state.modoGuiado);
+    if (hintG) hintG.classList.toggle('hidden', !this.state.modoGuiado);
     this.updateGuiaPaso();
   },
 
@@ -3177,6 +3937,7 @@ const app = {
     document.querySelectorAll('.highlight-step').forEach(el => el.classList.remove('highlight-step'));
 
     const r = this.state.routes[this.state.activeRouteKey];
+    const mod = this.state.guideModule || 'M1';
     let msg = '';
 
     const isVisible = id => {
@@ -3188,22 +3949,33 @@ const app = {
       msg = 'Ingresa tu DNI en Usuario y tu mismo DNI en Contraseña, luego pulsa INGRESAR.';
       document.getElementById('btn-login-submit')?.classList.add('highlight-step');
     } else if (isVisible('view-p01')) {
-      msg = 'Selecciona "Programación" para iniciar y operar tu ruta asignada.';
+      msg = 'Selecciona "Programación" para iniciar tu ruta y practicar los 3 módulos.';
       document.getElementById('btn-to-programacion')?.classList.add('highlight-step');
     } else if (isVisible('view-p02')) {
       if (r.status === 'PENDIENTE') {
         msg = 'Desliza la tarjeta de RUTA IDA a la izquierda y pulsa INGRESAR.';
       } else if (r.status === 'PROCESO') {
-        msg = 'Continúa en la RUTA IDA: desliza a la izquierda y pulsa INGRESAR.';
+        msg = mod === 'M2'
+          ? 'M2: Desliza la tarjeta EN PROCESO y pulsa GASTOS (o INGRESAR -> menú ⋮ -> Gastos).'
+          : 'Continúa en la RUTA IDA: desliza a la izquierda y pulsa INGRESAR.';
       } else {
         msg = '¡Ruta IDA completada! Ahora desliza el RETORNO y pulsa INGRESAR.';
       }
     } else if (isVisible('view-p04')) {
       if (r.status === 'PENDIENTE') {
-        msg = this.state.isDemoMode
-          ? 'Verifica kilometraje inicial y pulsa "GRABAR INICIO DE RUTA".'
-          : 'Escribe el KILOMETRAJE inicial y N° CANDADOS, luego pulsa "GRABAR INICIO DE RUTA".';
+        msg = 'Escribe el KILOMETRAJE inicial y N° CANDADOS, luego pulsa "GRABAR INICIO DE RUTA".';
         document.getElementById('btn-p04-grabar-inicio')?.classList.add('highlight-step');
+      } else if (mod === 'M2') {
+        msg = 'M2: Pulsa el menú de 3 puntos (⋮) y selecciona "Gastos" para registrar Peaje o Viáticos.';
+        document.getElementById('btn-p04-menu')?.classList.add('highlight-step');
+      } else if (mod === 'M3') {
+        const hasGrifoPending = (r.gastos || []).some(g => g.categoria === 'GRIFO' && g.monto === 0);
+        if (!hasGrifoPending) {
+          msg = 'M3 (Paso 1): Pulsa ⋮ y elige "Demora" antes de registrar abastecimiento de grifo.';
+        } else {
+          msg = 'M3 (Paso 2): Ya registraste la demora. Ahora entra a ⋮ -> "Gastos" -> "GRIFO".';
+        }
+        document.getElementById('btn-p04-menu')?.classList.add('highlight-step');
       } else {
         const allEscalasDone = r.escalas.every(e => e.status === 'COMPLETADO');
         if (allEscalasDone && r.status !== 'COMPLETADO') {
@@ -3246,6 +4018,42 @@ const app = {
       } else {
         msg = 'Escala finalizada. Regresa con la flecha superior.';
       }
+    } else if (isVisible('view-gastos-menu')) {
+      if (mod === 'M3') {
+        const hasGrifo = (r.gastos || []).some(g => g.categoria === 'GRIFO');
+        msg = hasGrifo
+          ? 'M3: Entra a "GRIFO" para editar el abastecimiento generado por tu demora.'
+          : 'M3: Recuerda registrar primero la Demora por abastecimiento grifo antes de entrar a GRIFO.';
+        document.getElementById('btn-gasto-cat-grifo')?.classList.add('highlight-step');
+      } else {
+        msg = 'M2: Selecciona "PEAJE" o "VIATICOS" para registrar tu gasto y foto de comprobante.';
+        document.getElementById('btn-gasto-cat-peaje')?.classList.add('highlight-step');
+      }
+    } else if (isVisible('view-gasto-form')) {
+      if (this.state.currentGastoCategory === 'GRIFO') {
+        msg = 'M3: Si es GNV/GNL, divide los m³ entre 3.785 antes de colocar GALONES. Adjunta foto y pulsa ACTUALIZAR GASTO.';
+      } else if (this.state.currentGastoCategory === 'VIATICOS') {
+        msg = 'M2 Viáticos: Ingresa MONTO, observaciones, adjunta foto del comprobante y pulsa REGISTRAR GASTO.';
+      } else {
+        msg = 'M2 Peaje: Ingresa SERIE, N° DOCUMENTO, PROVEEDOR, MONTO, adjunta foto y pulsa REGISTRAR GASTO.';
+      }
+    } else if (isVisible('view-lista-gastos')) {
+      if (this.state.listaGastosFilter === 'GRIFO') {
+        const items = (r.gastos || []).filter(g => g.categoria === 'GRIFO');
+        msg = items.length
+          ? 'M3: Desliza el registro de GRIFO hacia la izquierda y pulsa "Editar" para completar el comprobante.'
+          : 'M3: Lista vacía porque falta registrar la Demora ("Demora por abastecimiento grifo"). Regresa y abre Demora.';
+      } else {
+        msg = 'Historial de gastos registrados con fecha, hora, monto y comprobante.';
+      }
+    } else if (isVisible('view-demora')) {
+      if (!this.state.activeDemoraId) {
+        msg = 'M3 (Paso 1): Elige Tipo ("Demora De Transporte"), Motivo ("Demora por abastecimiento grifo"), terminales, pon "." en Obs. y toca INICIO.';
+        document.getElementById('btn-demora-inicio')?.classList.add('highlight-step');
+      } else {
+        msg = 'M3 (Paso 2): Al terminar de abastecer, toca la tarjeta rosa "FIN" para cerrar la demora.';
+        document.getElementById('btn-demora-fin')?.classList.add('highlight-step');
+      }
     } else if (isVisible('view-perfil')) {
       msg = 'Aquí puedes consultar los datos del conductor y el vehículo asignado.';
     } else {
@@ -3257,7 +4065,7 @@ const app = {
 
   closeAllSwipes() {
     document.querySelectorAll('.swipe-row').forEach(row => {
-      row.classList.remove('open-programacion', 'open-escalas');
+      row.classList.remove('open-programacion', 'open-escalas', 'open-gastos');
     });
   },
 
@@ -3274,8 +4082,8 @@ const app = {
 
     document.addEventListener('pointerdown', (e) => {
       if (e.target.closest('.swipe-btns')) return;
-      const hasOpen = document.querySelector('.swipe-row.open-programacion, .swipe-row.open-escalas');
-      if (hasOpen && !e.target.closest('.swipe-row.open-programacion, .swipe-row.open-escalas')) {
+      const hasOpen = document.querySelector('.swipe-row.open-programacion, .swipe-row.open-escalas, .swipe-row.open-gastos');
+      if (hasOpen && !e.target.closest('.swipe-row.open-programacion, .swipe-row.open-escalas, .swipe-row.open-gastos')) {
         this.closeAllSwipes();
         haptics.light();
       }
@@ -3334,7 +4142,9 @@ const app = {
         if (diffY > Math.abs(diffX) && !isMoving) return;
 
         isMoving = true;
-        const cls = row.classList.contains('escala-row') ? 'open-escalas' : 'open-programacion';
+        const cls = row.classList.contains('escala-row')
+          ? 'open-escalas'
+          : (row.classList.contains('gasto-row') ? 'open-gastos' : 'open-programacion');
         const isOpen = row.classList.contains(cls);
 
         if (diffX > 30) {
@@ -3356,7 +4166,9 @@ const app = {
       row.addEventListener('touchend', e => {
         if (e.target.closest('.swipe-btns')) return;
         const diffX = startX - currentX;
-        const cls = row.classList.contains('escala-row') ? 'open-escalas' : 'open-programacion';
+        const cls = row.classList.contains('escala-row')
+          ? 'open-escalas'
+          : (row.classList.contains('gasto-row') ? 'open-gastos' : 'open-programacion');
         if (diffX < -15 && row.classList.contains(cls)) {
           row.classList.remove(cls);
           haptics.light();
@@ -3374,7 +4186,9 @@ const app = {
       window.addEventListener('mousemove', e => {
         if (!isDown) return;
         const diffX = startX - e.clientX;
-        const cls = row.classList.contains('escala-row') ? 'open-escalas' : 'open-programacion';
+        const cls = row.classList.contains('escala-row')
+          ? 'open-escalas'
+          : (row.classList.contains('gasto-row') ? 'open-gastos' : 'open-programacion');
 
         if (diffX > 25) {
           this.closeAllSwipes();
@@ -3480,6 +4294,17 @@ const app = {
 
     const btnGrabarInicio = document.getElementById('btn-p04-grabar-inicio');
     const pencilInicio = document.getElementById('p04-pencil-inicio');
+
+    const montoInicioEl = document.getElementById('input-p04-monto-inicio');
+    const montoFinEl = document.getElementById('input-p04-monto-fin');
+    const montoIniVal = Number(r.montoInicial || 0);
+    const totalContado = (r.gastos || [])
+      .filter(g => g.modalidad === 'CONTADO' && Number(g.monto) > 0)
+      .reduce((acc, g) => acc + Number(g.monto), 0);
+    if (montoInicioEl) montoInicioEl.value = montoIniVal.toFixed(2);
+    if (montoFinEl) {
+      montoFinEl.value = totalContado > 0 ? (montoIniVal - totalContado).toFixed(0) : '0';
+    }
 
     if (r.status === 'PROCESO' || r.status === 'COMPLETADO') {
       pencilInicio?.classList.remove('hidden');
@@ -3607,6 +4432,7 @@ const app = {
       if (difKm) difKm.innerText = `${r.kmInicio}`;
     }
 
+    this.updateRouteSwipeActions(this.state.activeRouteKey);
     this.setupP04();
     this.openExitoModal('Inicio de ruta registrado con éxito.', () => {});
   },
@@ -3622,20 +4448,33 @@ const app = {
 
     r.escalas.forEach((esc, idx) => {
       const card = document.createElement('div');
-      card.className = 'swipe-row escala-row rounded-md shadow-sm border border-slate-200 bg-white';
+      const isDone = esc.status === 'COMPLETADO';
+      const multiCls = isDone ? 'escala-multi-2' : 'escala-multi-3';
+      card.className = `swipe-row escala-row ${multiCls} rounded-md shadow-sm border border-slate-200 bg-white`;
 
       let badgeBg = 'bg-[#E0226C] text-white';
       if (esc.status === 'PROCESO') badgeBg = 'bg-app-ambar text-white';
       if (esc.status === 'COMPLETADO') badgeBg = 'bg-app-verde text-white';
 
       const kmLabel = esc.km !== '' && esc.km !== null && esc.km !== undefined ? `${esc.km} Km` : '';
+      const cancelLabel = esc.status === 'PROCESO' ? 'CANCELAR' : 'OMITIR';
+      const cancelIcon = esc.status === 'PROCESO' ? 'fa-circle-xmark' : 'fa-ban';
 
       card.innerHTML = `
         <div class="swipe-btns">
-          <button onclick="app.actionEscalaClick(${idx})" class="bg-[#2196F3] hover:bg-[#1E88E5] text-white px-2 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
+          <button onclick="app.actionEscalaClick(${idx})" class="bg-[#2196F3] hover:bg-[#1E88E5] text-white px-1 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
             <i class="fa-solid fa-arrow-right text-sm"></i>
             <span>INGRESAR</span>
           </button>
+          <button onclick="app.openIncidenciaEscala(${idx})" class="bg-[#3949AB] hover:bg-[#303F9F] text-white px-1 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
+            <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+            <span>INCIDENCIAS</span>
+          </button>
+          ${!isDone ? `
+          <button onclick="app.actionOmitirEscala(${idx})" class="bg-[#E53935] hover:bg-[#C62828] text-white px-1 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
+            <i class="fa-solid ${cancelIcon} text-sm"></i>
+            <span>${cancelLabel}</span>
+          </button>` : ''}
         </div>
 
         <div onclick="app.handleEscalaCardClick(event, ${idx})" class="swipe-body p-3.5 space-y-2.5 bg-white">
@@ -3926,18 +4765,24 @@ const app = {
     }
     document.getElementById('modal-p09-date').innerText = this.getNowDateStr();
     document.getElementById('modal-p09-clock').innerText = this.getNowTimeStr(true);
+    const tipoSel = document.getElementById('select-p09-tipo');
+    const oriSel = document.getElementById('select-p09-orientacion');
+    if (tipoSel) tipoSel.value = '';
+    if (oriSel) oriSel.value = '';
     document.getElementById('modal-p09')?.classList.remove('hidden');
   },
 
   irDirectoAdjuntarEvidencia() {
     soundFx.tap();
     document.getElementById('modal-alerta-evidencia')?.classList.add('hidden');
-    this.openModalFoto();
+    this.openModalFoto('ESCALA');
   },
 
-  openModalFoto() {
+  openModalFoto(target = 'ESCALA') {
     soundFx.tap();
+    this.state.photoTarget = target || 'ESCALA';
     this.state.fotoTomada = false;
+    this.state.fotoDataUrl = null;
     document.getElementById('foto-preview-box')?.classList.remove('hidden');
     document.getElementById('foto-capturada-box')?.classList.add('hidden');
     document.getElementById('foto-video-container')?.classList.add('hidden');
@@ -4031,9 +4876,15 @@ const app = {
     document.getElementById('foto-preview-box')?.classList.add('hidden');
     document.getElementById('foto-video-container')?.classList.add('hidden');
 
+    const target = this.state.photoTarget || 'ESCALA';
+    const dataUrl = target === 'ESCALA'
+      ? "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=400&q=80"
+      : this.buildSampleReceiptDataUrl(this.state.currentGastoCategory === 'GRIFO' ? 'GRIFO' : 'PEAJE');
+    this.state.fotoDataUrl = dataUrl;
+
     const capturadaBox = document.getElementById('foto-capturada-box');
     if (capturadaBox) {
-      capturadaBox.style.backgroundImage = `url('https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=400&q=80')`;
+      capturadaBox.style.backgroundImage = `url('${dataUrl}')`;
       capturadaBox.classList.remove('hidden');
     }
 
@@ -4056,9 +4907,24 @@ const app = {
   confirmarFotoEvidencia() {
     if (!this.state.fotoTomada) return;
     this.stopCamera();
+    const target = this.state.photoTarget || 'ESCALA';
+    const dataUrl = this.state.fotoDataUrl || this.buildSampleReceiptDataUrl('PEAJE');
+    document.getElementById('modal-foto')?.classList.add('hidden');
+
+    if (target === 'GASTO') {
+      this.applyGastoFoto(dataUrl);
+      this.state.photoTarget = 'ESCALA';
+      return;
+    }
+
+    if (target === 'DEMORA') {
+      this.applyDemoraFoto(dataUrl);
+      this.state.photoTarget = 'ESCALA';
+      return;
+    }
+
     const r = this.state.routes[this.state.activeRouteKey];
     r.evidenciaAdjuntada = true;
-    document.getElementById('modal-foto')?.classList.add('hidden');
 
     this.openExitoModal('Evidencia fotográfica adjuntada con éxito. Ahora puede marcar su SALIDA.', () => {
       this.setupP07();
@@ -4312,7 +5178,1026 @@ const app = {
       document.getElementById('p02-ret-details-closed')?.classList.remove('hidden');
     }
 
+    this.updateRouteSwipeActions(key);
     this.setupP04();
+  },
+
+  // ================== ACCIONES SWIPE EXTRA MÓDULO 1 ==================
+  updateRouteSwipeActions(routeKey) {
+    const k = routeKey.toLowerCase();
+    const card = document.getElementById(`card-p02-${k}`);
+    const btnGastos = document.getElementById(`btn-swipe-${k}-gastos`);
+    const btnRelevos = document.getElementById(`btn-swipe-${k}-relevos`);
+    const btnIng = document.getElementById(`btn-swipe-${k}-ingresar`);
+    const r = this.state.routes[routeKey];
+    if (!card || !r) return;
+
+    if (r.status === 'PROCESO') {
+      card.classList.add('multi-3');
+      btnGastos?.classList.remove('hidden');
+      btnRelevos?.classList.remove('hidden');
+      if (btnIng) {
+        btnIng.classList.remove('bg-[#2196F3]', 'hover:bg-[#1E88E5]');
+        btnIng.classList.add('bg-[#43a047]', 'hover:bg-[#388e3c]');
+      }
+    } else {
+      card.classList.remove('multi-3');
+      btnGastos?.classList.add('hidden');
+      btnRelevos?.classList.add('hidden');
+      if (btnIng) {
+        btnIng.classList.remove('bg-[#43a047]', 'hover:bg-[#388e3c]');
+        btnIng.classList.add('bg-[#2196F3]', 'hover:bg-[#1E88E5]');
+      }
+    }
+  },
+
+  openRelevosInfo(routeKey) {
+    this.closeDropdown();
+    this.closeAllSwipes();
+    soundFx.tap();
+    const rk = routeKey || this.state.activeRouteKey;
+    const r = this.state.routes[rk];
+    const txt = document.getElementById('modal-relevo-text');
+    if (txt && r) {
+      txt.innerText = `Programación ${r.title}: No se registran relevos asignados en este turno.`;
+    }
+    document.getElementById('modal-relevo-info')?.classList.remove('hidden');
+  },
+
+  openIncidenciaEscala(idx) {
+    this.closeAllSwipes();
+    soundFx.tap();
+    this.state.incidenciaEscalaIdx = idx;
+    const r = this.state.routes[this.state.activeRouteKey];
+    const esc = r.escalas[idx];
+    const titleEl = document.getElementById('modal-incidencia-title');
+    if (titleEl && esc) titleEl.innerText = `Incidencia: ${esc.name}`;
+    const obsEl = document.getElementById('input-incidencia-obs');
+    if (obsEl) obsEl.value = '';
+    document.getElementById('modal-incidencia-escala')?.classList.remove('hidden');
+  },
+
+  submitIncidenciaEscala() {
+    document.getElementById('modal-incidencia-escala')?.classList.add('hidden');
+    this.openExitoModal('Incidencia registrada en la escala.', () => {});
+  },
+
+  actionOmitirEscala(idx) {
+    this.closeAllSwipes();
+    const r = this.state.routes[this.state.activeRouteKey];
+    const esc = r.escalas[idx];
+    this.recordError(
+      'ERR_INTENTO_OMITIR_ESCALA',
+      `Intentó omitir/cancelar la escala ${esc?.name || ''}`,
+      `El conductor presionó OMITIR/CANCELAR en la escala ${esc?.name || ''} de la ruta ${r.title}.`,
+      'MEDIO',
+      'P05_ESCALAS'
+    );
+    this.showAndroidAlert('Alerta', `No es posible omitir la escala "${esc?.name || ''}" programada en su hoja de ruta.`, false);
+  },
+
+  // ================== MÓDULO 2: GASTOS (MENÚ, FORMULARIOS, LISTA) ==================
+  openGastosFromRoute(routeKey) {
+    this.closeAllSwipes();
+    this.state.activeRouteKey = routeKey;
+    this.state.gastosReturnScreen = 'P02';
+    this.openGastosMenuView();
+  },
+
+  goToGastosMenu() {
+    this.closeDropdown();
+    this.closeAllSwipes();
+    this.state.gastosReturnScreen = 'P04';
+    this.openGastosMenuView();
+  },
+
+  openGastosMenuView() {
+    const r = this.state.routes[this.state.activeRouteKey];
+    const subEl = document.getElementById('gastos-menu-subtitle');
+    if (subEl && r) {
+      subEl.innerText = `${this.state.driverPlaca || 'BFS-863'} - ${r.title}`;
+    }
+    this.showScreen('GASTOS-MENU');
+  },
+
+  backFromGastosMenu() {
+    soundFx.tap();
+    const backTo = this.state.gastosReturnScreen || 'P04';
+    if (backTo === 'P04') this.setupP04();
+    this.showScreen(backTo);
+  },
+
+  selectCategoriaGasto(categoria) {
+    soundFx.tap();
+    // Video 3: Al tocar GRIFO desde el menú, va a Lista de gastos (GRIFO) donde se editan los registros creados por la Demora
+    if (categoria === 'GRIFO') {
+      this.openListaGastos('GRIFO', 'GASTOS-MENU');
+      return;
+    }
+    this.openGastoForm(categoria, null);
+  },
+
+  openGastoForm(categoria, existingGasto = null) {
+    this.state.currentGastoCategory = categoria;
+    this.state.editingGastoId = existingGasto ? existingGasto.id : null;
+    this.state.grifoTicketUsed = false;
+
+    const titleEl = document.getElementById('gasto-form-header-title');
+    const dniSubEl = document.getElementById('gasto-form-header-dni');
+    const catLbl = document.getElementById('gasto-form-cat-label');
+    const submitBtn = document.getElementById('btn-submit-gasto');
+    const dtEl = document.getElementById('gasto-form-datetime');
+
+    if (titleEl) titleEl.innerText = existingGasto ? 'Edición de Gasto' : 'Registro de Gasto';
+    if (dniSubEl) dniSubEl.innerText = this.state.driverDni || '99999999';
+    if (catLbl) catLbl.innerText = categoria;
+    if (submitBtn) submitBtn.innerText = existingGasto ? 'ACTUALIZAR GASTO' : 'REGISTRAR GASTO';
+    if (dtEl) dtEl.innerText = `${this.getNowDateStr()} ${this.getNowTimeStr(true)}`;
+
+    // Configurar visibilidad por categoría
+    const isViaticos = categoria === 'VIATICOS';
+    const isConductor = categoria === 'GASTO CONDUCTOR';
+    const isGrifo = categoria === 'GRIFO';
+    const isCombustible = isGrifo || categoria === 'UREA';
+
+    const wrapTipoDoc = document.getElementById('wrap-gasto-tipodoc');
+    const boxSerieNum = document.getElementById('box-gasto-serie-num');
+    const boxDni = document.getElementById('box-gasto-dni');
+    const boxProv = document.getElementById('box-gasto-proveedor');
+    const boxRucGrifo = document.getElementById('box-gasto-ruc-grifo');
+    const boxCombRow = document.getElementById('box-gasto-combustible-row');
+    const boxMontoStd = document.getElementById('box-gasto-monto-std');
+    const boxKm = document.getElementById('box-gasto-km');
+    const btnQr = document.getElementById('btn-qr-gasto');
+    const boxPractice = document.getElementById('box-grifo-practice-wrapper');
+
+    wrapTipoDoc?.classList.toggle('hidden', isViaticos || isConductor);
+    boxSerieNum?.classList.toggle('hidden', isViaticos || isConductor);
+    boxDni?.classList.toggle('hidden', !(isViaticos || isConductor));
+    boxProv?.classList.toggle('hidden', isViaticos || isConductor || isGrifo);
+    boxRucGrifo?.classList.toggle('hidden', !isGrifo);
+    boxCombRow?.classList.toggle('hidden', !isCombustible);
+    boxMontoStd?.classList.toggle('hidden', isCombustible);
+    boxKm?.classList.toggle('hidden', !isGrifo);
+    btnQr?.classList.toggle('hidden', isViaticos || isConductor);
+    boxPractice?.classList.toggle('hidden', !isGrifo);
+
+    // Poblar selector DNI para viáticos
+    const dniSelect = document.getElementById('select-gasto-dni');
+    if (dniSelect) {
+      const dni = this.state.driverDni || '99999999';
+      dniSelect.innerHTML = `<option value="${dni}">${dni} - ${this.state.driverName || ''}</option>`;
+    }
+
+    // Poblar selector Tipo Documento
+    const tipoSelect = document.getElementById('select-gasto-tipodoc');
+    if (tipoSelect) {
+      if (isGrifo) {
+        tipoSelect.innerHTML = '<option value="FA">FA</option><option value="VALE">VALE</option>';
+      } else {
+        tipoSelect.innerHTML = '<option value="FA">FA</option><option value="BV">BV</option><option value="TK">TK</option>';
+      }
+    }
+
+    // Cargar valores iniciales o existentes
+    const g = existingGasto || {};
+    this.setGastoModalidad(g.modalidad || 'CONTADO');
+
+    if (tipoSelect) {
+      tipoSelect.value = g.tipoDoc || 'FA';
+      this.onGastoTipoDocChange(tipoSelect.value, true);
+    }
+
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+    setVal('input-gasto-serie', g.serie || '');
+    setVal('input-gasto-numdoc', g.numDoc && g.numDoc !== '000000' ? g.numDoc : '');
+    setVal('input-gasto-monto', g.monto && Number(g.monto) > 0 ? g.monto : '');
+    setVal('input-gasto-galones', g.galones && Number(g.galones) > 0 ? g.galones : '');
+    setVal('input-gasto-costogalon', g.costoGalon && Number(g.costoGalon) > 0 ? g.costoGalon : '0');
+    setVal('input-gasto-monto-grifo', g.monto && Number(g.monto) > 0 ? g.monto : '0');
+    setVal('input-gasto-km', g.km || '');
+    this.onGastoKmInput(document.getElementById('input-gasto-km'));
+    setVal('input-gasto-obs', g.obs || '');
+
+    if (g.ruc && g.proveedor) {
+      this.state.gastoProveedorSelected = { ruc: g.ruc, name: g.proveedor, isGas: /GAZEL|EVA|GNV|GNL/i.test(g.proveedor) };
+    } else {
+      this.state.gastoProveedorSelected = null;
+    }
+    this.syncGastoProveedorUI();
+
+    if (g.fotoUrl) {
+      this.applyGastoFoto(g.fotoUrl);
+    } else {
+      this.removeGastoFoto();
+    }
+
+    // Reset ticket visor
+    document.getElementById('grifo-practice-ticket')?.classList.add('hidden');
+    this.showScreen('GASTO-FORM');
+  },
+
+  backFromGastoForm() {
+    soundFx.tap();
+    if (this.state.editingGastoId) {
+      this.openListaGastos(this.state.currentGastoCategory, 'GASTOS-MENU');
+    } else {
+      this.showScreen('GASTOS-MENU');
+    }
+  },
+
+  toggleGastoModalidad() {
+    soundFx.tap();
+    const next = this.state.gastoModalidad === 'CONTADO' ? 'CRÉDITO' : 'CONTADO';
+    this.setGastoModalidad(next);
+  },
+
+  setGastoModalidad(mod) {
+    this.state.gastoModalidad = mod;
+    const sw = document.getElementById('btn-gasto-modalidad-toggle');
+    const lbl = document.getElementById('lbl-gasto-modalidad');
+    if (sw) sw.classList.toggle('is-credito', mod === 'CRÉDITO');
+    if (lbl) lbl.innerText = mod;
+  },
+
+  onGastoTipoDocChange(tipoDoc, skipModalidadAuto = false) {
+    const wrapSerie = document.getElementById('wrap-gasto-serie');
+    const wrapNum = document.getElementById('wrap-gasto-numdoc');
+    const isVale = tipoDoc === 'VALE';
+
+    if (wrapSerie) wrapSerie.classList.toggle('hidden', isVale);
+    if (wrapNum) {
+      wrapNum.classList.toggle('col-span-8', !isVale);
+      wrapNum.classList.toggle('col-span-12', isVale);
+    }
+    if (isVale) {
+      const sEl = document.getElementById('input-gasto-serie');
+      if (sEl) sEl.value = '';
+    }
+    if (!skipModalidadAuto && this.state.currentGastoCategory === 'GRIFO') {
+      this.setGastoModalidad(isVale ? 'CRÉDITO' : 'CONTADO');
+    }
+  },
+
+  onGastoKmInput(el) {
+    if (!el) return;
+    el.value = el.value.replace(/\D/g, '').slice(0, 7);
+    const cnt = document.getElementById('lbl-gasto-km-count');
+    if (cnt) cnt.innerText = `${el.value.length}/7`;
+  },
+
+  recalcGrifoCostoGalon() {
+    const gal = parseFloat(document.getElementById('input-gasto-galones')?.value || '0');
+    const monto = parseFloat(document.getElementById('input-gasto-monto-grifo')?.value || '0');
+    const cgEl = document.getElementById('input-gasto-costogalon');
+    if (cgEl && gal > 0 && monto > 0) {
+      cgEl.value = (monto / gal).toFixed(2);
+    }
+  },
+
+  openProveedorModal(filterMode = null) {
+    soundFx.tap();
+    this.state.proveedorModalFilter = filterMode || (this.state.currentGastoCategory === 'PEAJE' ? 'PEAJE' : null);
+    const qEl = document.getElementById('input-proveedor-search-query');
+    if (qEl) qEl.value = '';
+    this.renderProveedorList('');
+    document.getElementById('modal-proveedor-search')?.classList.remove('hidden');
+    setTimeout(() => qEl?.focus(), 80);
+  },
+
+  renderProveedorList(query = '') {
+    const container = document.getElementById('proveedor-search-list');
+    if (!container) return;
+    const q = (query || '').trim().toLowerCase();
+    const filterTipo = this.state.proveedorModalFilter;
+
+    let items = PROVEEDORES_CATALOG.slice();
+    if (!q && filterTipo) {
+      const preferred = items.filter(p => p.tipo === filterTipo);
+      const rest = items.filter(p => p.tipo !== filterTipo);
+      items = [...preferred, ...rest];
+    }
+    if (q) {
+      items = items.filter(p => p.ruc.includes(q) || p.name.toLowerCase().includes(q));
+    }
+
+    if (!items.length) {
+      container.innerHTML = '<div class="py-6 text-center text-slate-400 text-xs">No se encontraron proveedores</div>';
+      return;
+    }
+
+    container.innerHTML = items.map(p => `
+      <button type="button" onclick="app.selectProveedor('${p.ruc}')" class="w-full text-left py-2.5 px-2 hover:bg-blue-50 transition flex flex-col">
+        <span class="text-[11px] font-bold text-slate-800">${p.ruc} - ${p.name}</span>
+      </button>
+    `).join('');
+  },
+
+  selectProveedor(ruc) {
+    soundFx.tap();
+    const prov = PROVEEDORES_CATALOG.find(p => p.ruc === ruc) || null;
+    this.state.gastoProveedorSelected = prov;
+    this.syncGastoProveedorUI();
+    document.getElementById('modal-proveedor-search')?.classList.add('hidden');
+  },
+
+  syncGastoProveedorUI() {
+    const prov = this.state.gastoProveedorSelected;
+    const lblStd = document.getElementById('lbl-gasto-proveedor');
+    const rucGrifo = document.getElementById('input-gasto-ruc-readonly');
+    const lblGrifo = document.getElementById('lbl-gasto-grifo-prov');
+
+    if (prov) {
+      if (lblStd) lblStd.innerText = `${prov.ruc} - ${prov.name}`;
+      if (rucGrifo) rucGrifo.value = prov.ruc;
+      if (lblGrifo) lblGrifo.innerText = `${prov.ruc} ×`;
+    } else {
+      if (lblStd) lblStd.innerText = 'Seleccione';
+      if (rucGrifo) rucGrifo.value = '';
+      if (lblGrifo) lblGrifo.innerText = 'Seleccione';
+    }
+  },
+
+  toggleGrifoPracticeTicket() {
+    soundFx.tap();
+    const box = document.getElementById('grifo-practice-ticket');
+    const chev = document.getElementById('icon-grifo-ticket-chevron');
+    if (!box) return;
+    const willOpen = box.classList.contains('hidden');
+    box.classList.toggle('hidden');
+    if (chev) chev.className = willOpen ? 'fa-solid fa-chevron-up text-[10px]' : 'fa-solid fa-chevron-down text-[10px]';
+    if (willOpen) {
+      this.state.grifoTicketUsed = true;
+      this.setGrifoPracticeMode(this.state.grifoPracticeMode || 'DIESEL');
+    }
+  },
+
+  setGrifoPracticeMode(mode) {
+    soundFx.tap();
+    this.state.grifoPracticeMode = mode;
+    this.state.grifoTicketUsed = true;
+    const tabD = document.getElementById('tab-ticket-diesel');
+    const tabG = document.getElementById('tab-ticket-gnv');
+    const contD = document.getElementById('ticket-content-diesel');
+    const contG = document.getElementById('ticket-content-gnv');
+    const hintD = document.getElementById('ticket-hint-diesel');
+    const hintG = document.getElementById('ticket-hint-gnv');
+
+    if (mode === 'GNV') {
+      tabG.className = 'flex-1 py-1.5 rounded text-[10px] font-bold bg-app-header text-white';
+      tabD.className = 'flex-1 py-1.5 rounded text-[10px] font-bold bg-white text-slate-700 border border-slate-300';
+      contD?.classList.add('hidden');
+      contG?.classList.remove('hidden');
+    } else {
+      tabD.className = 'flex-1 py-1.5 rounded text-[10px] font-bold bg-app-header text-white';
+      tabG.className = 'flex-1 py-1.5 rounded text-[10px] font-bold bg-white text-slate-700 border border-slate-300';
+      contG?.classList.add('hidden');
+      contD?.classList.remove('hidden');
+    }
+    if (hintD) hintD.classList.toggle('hidden', !this.state.modoGuiado);
+    if (hintG) hintG.classList.toggle('hidden', !this.state.modoGuiado);
+  },
+
+  openArchivoOrigenModal(target = 'GASTO') {
+    soundFx.tap();
+    this.state.photoTarget = target;
+    document.getElementById('modal-archivo-origen')?.classList.remove('hidden');
+  },
+
+  chooseArchivoOrigen(source) {
+    soundFx.tap();
+    document.getElementById('modal-archivo-origen')?.classList.add('hidden');
+    if (source === 'CAMARA') {
+      this.openModalFoto(this.state.photoTarget || 'GASTO');
+    } else {
+      document.getElementById('modal-galeria-picker')?.classList.remove('hidden');
+    }
+  },
+
+  onGalleryFileSelected(event) {
+    const file = event?.target?.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const dataUrl = e.target?.result;
+      document.getElementById('modal-galeria-picker')?.classList.add('hidden');
+      if (this.state.photoTarget === 'DEMORA') {
+        this.applyDemoraFoto(dataUrl);
+      } else {
+        this.applyGastoFoto(dataUrl);
+      }
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  },
+
+  pickSampleReceipt(kind) {
+    soundFx.tap();
+    const url = this.buildSampleReceiptDataUrl(kind);
+    document.getElementById('modal-galeria-picker')?.classList.add('hidden');
+    if (this.state.photoTarget === 'DEMORA') {
+      this.applyDemoraFoto(url);
+    } else {
+      this.applyGastoFoto(url);
+    }
+  },
+
+  buildSampleReceiptDataUrl(kind = 'PEAJE') {
+    const isGrifo = kind === 'GRIFO';
+    const title = isGrifo ? 'NOTA DE DESPACHO GRIFO' : 'COMPROBANTE ELECTRONICO';
+    const line1 = isGrifo ? 'PRODUCTO: COMBUSTIBLE' : 'CONCESIONARIA VIAL PERU';
+    const line2 = isGrifo ? 'VALE / FA ELECTRONICA' : 'SERIE F123 - N° 54876';
+    const line3 = isGrifo ? 'TOTAL: S/ 1,954.12' : 'IMPORTE: S/ 45.00';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="400" viewBox="0 0 320 400">
+      <rect width="320" height="400" fill="#e2e8f0"/>
+      <rect x="28" y="24" width="264" height="352" rx="6" fill="#fefce8" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="160" y="66" text-anchor="middle" font-family="monospace" font-size="14" font-weight="bold" fill="#0f172a">SHALOM EMPRESARIAL</text>
+      <text x="160" y="88" text-anchor="middle" font-family="monospace" font-size="11" fill="#334155">${title}</text>
+      <line x1="46" y1="104" x2="274" y2="104" stroke="#94a3b8" stroke-dasharray="4 4"/>
+      <text x="48" y="138" font-family="monospace" font-size="11" fill="#1e293b">${line1}</text>
+      <text x="48" y="166" font-family="monospace" font-size="11" fill="#1e293b">${line2}</text>
+      <text x="48" y="210" font-family="monospace" font-size="14" font-weight="bold" fill="#1d4ed8">${line3}</text>
+      <line x1="46" y1="242" x2="274" y2="242" stroke="#94a3b8" stroke-dasharray="4 4"/>
+      <text x="160" y="285" text-anchor="middle" font-family="monospace" font-size="10" fill="#64748b">COMPROBANTE LEGIBLE OK</text>
+    </svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  },
+
+  applyGastoFoto(url) {
+    this.state.gastoFotoUrl = url;
+    const box = document.getElementById('box-gasto-foto-preview');
+    const img = document.getElementById('img-gasto-foto-thumb');
+    if (img) img.src = url;
+    box?.classList.remove('hidden');
+  },
+
+  removeGastoFoto() {
+    this.state.gastoFotoUrl = null;
+    const box = document.getElementById('box-gasto-foto-preview');
+    const img = document.getElementById('img-gasto-foto-thumb');
+    if (img) img.src = '';
+    box?.classList.add('hidden');
+  },
+
+  applyDemoraFoto(url) {
+    this.state.demoraFotoUrl = url;
+    const box = document.getElementById('box-demora-foto-preview');
+    const img = document.getElementById('img-demora-foto-thumb');
+    if (img) img.src = url;
+    box?.classList.remove('hidden');
+  },
+
+  removeDemoraFoto() {
+    this.state.demoraFotoUrl = null;
+    const box = document.getElementById('box-demora-foto-preview');
+    const img = document.getElementById('img-demora-foto-thumb');
+    if (img) img.src = '';
+    box?.classList.add('hidden');
+  },
+
+  clearCurrentGastoForm() {
+    soundFx.tap();
+    ['input-gasto-serie', 'input-gasto-numdoc', 'input-gasto-monto', 'input-gasto-galones', 'input-gasto-km', 'input-gasto-obs'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const cg = document.getElementById('input-gasto-costogalon');
+    if (cg) cg.value = '0';
+    const mg = document.getElementById('input-gasto-monto-grifo');
+    if (mg) mg.value = '0';
+    this.onGastoKmInput(document.getElementById('input-gasto-km'));
+    this.state.gastoProveedorSelected = null;
+    this.syncGastoProveedorUI();
+    this.removeGastoFoto();
+  },
+
+  scanQrGastoDemo() {
+    soundFx.tap();
+    try {
+      const a = new Audio('assets/sounds/qr_beep_pitido_fuerte.wav');
+      a.volume = 0.35;
+      if (soundFx.enabled) a.play().catch(() => {});
+    } catch (e) {}
+
+    const cat = this.state.currentGastoCategory;
+    if (cat === 'GRIFO') {
+      const nd = document.getElementById('input-gasto-numdoc');
+      const s = document.getElementById('input-gasto-serie');
+      if (document.getElementById('select-gasto-tipodoc')?.value === 'FA' && s && !s.value) s.value = 'F001';
+      if (nd && !nd.value) nd.value = '938';
+    } else {
+      const s = document.getElementById('input-gasto-serie');
+      const nd = document.getElementById('input-gasto-numdoc');
+      if (s && !s.value) s.value = 'F123';
+      if (nd && !nd.value) nd.value = '54876';
+    }
+  },
+
+  submitGastoForm() {
+    soundFx.tap();
+    const cat = this.state.currentGastoCategory;
+    const isCombustible = cat === 'GRIFO' || cat === 'UREA';
+    const montoVal = isCombustible
+      ? parseFloat(document.getElementById('input-gasto-monto-grifo')?.value || '0')
+      : parseFloat(document.getElementById('input-gasto-monto')?.value || '0');
+    const formatted = isNaN(montoVal) ? '0.00' : montoVal.toFixed(2);
+
+    const isEdit = Boolean(this.state.editingGastoId);
+    const titleEl = document.getElementById('modal-confirm-gasto-title');
+    const msgEl = document.getElementById('modal-confirm-gasto-msg');
+    if (titleEl) titleEl.innerText = isEdit ? 'Actualizar Gasto' : 'Registrar Gasto';
+    if (msgEl) {
+      msgEl.innerText = isEdit
+        ? `¿Está seguro de querer actualizar el gasto de S/. ${formatted}?`
+        : `¿Está seguro de querer registrar el gasto de S/. ${formatted}?`;
+    }
+    document.getElementById('modal-confirm-gasto')?.classList.remove('hidden');
+  },
+
+  confirmSubmitGasto() {
+    document.getElementById('modal-confirm-gasto')?.classList.add('hidden');
+    const r = this.state.routes[this.state.activeRouteKey];
+    const cat = this.state.currentGastoCategory;
+    const isEdit = Boolean(this.state.editingGastoId);
+    const isViaticos = cat === 'VIATICOS' || cat === 'GASTO CONDUCTOR';
+    const isGrifo = cat === 'GRIFO';
+    const isCombustible = isGrifo || cat === 'UREA';
+
+    const tipoDoc = isViaticos ? '' : (document.getElementById('select-gasto-tipodoc')?.value || 'FA');
+    const serie = isViaticos || tipoDoc === 'VALE' ? '' : (document.getElementById('input-gasto-serie')?.value || '').trim().toUpperCase();
+    const numDoc = isViaticos ? '000000' : (document.getElementById('input-gasto-numdoc')?.value || '').trim();
+    const monto = isCombustible
+      ? parseFloat(document.getElementById('input-gasto-monto-grifo')?.value || '0')
+      : parseFloat(document.getElementById('input-gasto-monto')?.value || '0');
+    const galones = isCombustible ? parseFloat(document.getElementById('input-gasto-galones')?.value || '0') : 0;
+    const costoGalon = isCombustible ? parseFloat(document.getElementById('input-gasto-costogalon')?.value || '0') : 0;
+    const km = isGrifo ? (document.getElementById('input-gasto-km')?.value || '').trim() : '';
+    const obs = (document.getElementById('input-gasto-obs')?.value || '').trim();
+    const prov = this.state.gastoProveedorSelected;
+
+    // Validaciones silenciosas para evaluación en Google Sheets
+    if (r.status === 'PENDIENTE') {
+      this.recordError(
+        'ERR_GASTO_SIN_RUTA_INICIADA',
+        `Registró gasto de ${cat} sin haber grabado Inicio de Ruta`,
+        `El conductor registró un gasto (${cat}) cuando la ruta ${this.state.activeRouteKey} aún estaba PENDIENTE.`,
+        'GRAVE',
+        `GASTO_${cat}`
+      );
+    }
+
+    if (!this.state.gastoFotoUrl) {
+      this.recordError(
+        'ERR_GASTO_SIN_FOTO',
+        `Registró gasto de ${cat} sin adjuntar foto del comprobante`,
+        `Faltó adjuntar la fotografía legible del comprobante para el gasto de ${cat} por S/. ${(monto || 0).toFixed(2)}.`,
+        'CRITICO',
+        `GASTO_${cat}`
+      );
+    }
+
+    if (!isViaticos) {
+      if ((tipoDoc !== 'VALE' && !serie) || !numDoc || !prov || !(monto > 0)) {
+        this.recordError(
+          isGrifo ? 'ERR_GRIFO_DATOS_INCOMPLETOS' : 'ERR_GASTO_DATOS_INCOMPLETOS',
+          `Datos incompletos en comprobante de ${cat}`,
+          `Faltaron campos obligatorios en ${cat} (serie="${serie}", doc="${numDoc}", prov="${prov?.ruc || ''}", monto=${monto || 0}).`,
+          'MEDIO',
+          `GASTO_${cat}`
+        );
+      }
+    } else if (!(monto > 0)) {
+      this.recordError(
+        'ERR_VIATICO_MONTO_INVALIDO',
+        'Registró Viático sin monto válido',
+        `Ingresó monto "${monto || 0}" en el formulario de Viáticos.`,
+        'MEDIO',
+        'GASTO_VIATICOS'
+      );
+    }
+
+    if (isGrifo) {
+      if (!(galones > 0) || !km) {
+        this.recordError(
+          'ERR_GRIFO_GALONES_O_KM_VACIO',
+          'Faltó ingresar Galones o Kilometraje en Grifo',
+          `En abastecimiento de Grifo registró galones=${galones || 0} y km="${km}".`,
+          'MEDIO',
+          'GASTO_GRIFO'
+        );
+      }
+      // Validación crítica del Módulo 3: Conversión GNV / GNL (m³ / 3.785)
+      const isGnvPractice = (this.state.grifoTicketUsed && this.state.grifoPracticeMode === 'GNV') || Boolean(prov && prov.isGas);
+      if (isGnvPractice && galones >= 570 && galones <= 580) {
+        this.recordError(
+          'ERR_GNV_METROS_CUBICOS_SIN_CONVERTIR',
+          'Ingresó metros cúbicos (m³) sin dividir entre 3.785 en GNV/GNL',
+          `En abastecimiento GNV/GNL ingresó ${galones} directo en GALONES en lugar de convertir m³ ÷ 3.785 (ej. 575 ÷ 3.785 = 151.92).`,
+          'CRITICO',
+          'GASTO_GRIFO'
+        );
+      }
+    }
+
+    const recordData = {
+      id: isEdit ? this.state.editingGastoId : `g_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      categoria: cat,
+      modalidad: this.state.gastoModalidad || 'CONTADO',
+      tipoDoc: tipoDoc,
+      serie: serie,
+      numDoc: numDoc || '000000',
+      ruc: prov ? prov.ruc : '',
+      proveedor: prov ? prov.name : '',
+      galones: isNaN(galones) ? 0 : galones,
+      costoGalon: isNaN(costoGalon) ? 0 : costoGalon,
+      monto: isNaN(monto) ? 0 : Number(monto.toFixed(2)),
+      km: km,
+      obs: obs,
+      fotoUrl: this.state.gastoFotoUrl,
+      estado: 'APROBADO',
+      fecha: this.getNowDateStr(),
+      hora: this.getNowTimeStr(true)
+    };
+
+    if (!r.gastos) r.gastos = [];
+    if (isEdit) {
+      const idx = r.gastos.findIndex(item => item.id === this.state.editingGastoId);
+      if (idx >= 0) {
+        r.gastos[idx] = { ...r.gastos[idx], ...recordData };
+      } else {
+        r.gastos.unshift(recordData);
+      }
+    } else {
+      r.gastos.unshift(recordData);
+    }
+
+    this.syncRouteGalonesUI(this.state.activeRouteKey);
+
+    const msg = isEdit
+      ? 'El gasto ha sido actualizado.'
+      : 'El gasto ha sido registrado y monto final actualizado';
+    this.openExitoModal(msg, () => {
+      this.openListaGastos(isGrifo ? 'GRIFO' : null, 'GASTOS-MENU');
+    });
+  },
+
+  syncRouteGalonesUI(routeKey) {
+    const r = this.state.routes[routeKey];
+    if (!r) return;
+    const totalGal = (r.gastos || [])
+      .filter(g => g.categoria === 'GRIFO' && Number(g.galones) > 0)
+      .reduce((acc, g) => acc + Number(g.galones), 0);
+    const lbl = document.getElementById(`lbl-p02-${routeKey.toLowerCase()}-galones`);
+    if (lbl) lbl.innerText = totalGal > 0 ? Number(totalGal.toFixed(2)) : '0';
+  },
+
+  openListaGastos(filterCategory = null, returnTo = 'GASTOS-MENU') {
+    this.state.listaGastosFilter = filterCategory;
+    this.state.listaGastosReturnScreen = returnTo;
+    const r = this.state.routes[this.state.activeRouteKey];
+    const subEl = document.getElementById('lista-gastos-subtitle');
+    if (subEl) {
+      subEl.innerText = filterCategory ? filterCategory : (this.state.driverDni || '99999999');
+    }
+
+    const items = (r.gastos || []).filter(g => !filterCategory || g.categoria === filterCategory);
+
+    // Regla Módulo 3: Si entra a GRIFO sin haber registrado Demora por abastecimiento grifo primero
+    if (filterCategory === 'GRIFO' && items.length === 0 && !r.grifoSinDemoraLogged) {
+      r.grifoSinDemoraLogged = true;
+      this.recordError(
+        'ERR_GRIFO_SIN_DEMORA_PREVIA',
+        'Ingresó a Gasto GRIFO sin registrar primero la Demora',
+        'Módulo 3: Intentó registrar gasto de GRIFO sin haber iniciado primero la demora "Demora por abastecimiento grifo".',
+        'GRAVE',
+        'GASTO_GRIFO'
+      );
+    }
+
+    this.renderListaGastos(items, filterCategory);
+    this.showScreen('LISTA-GASTOS');
+  },
+
+  backFromListaGastos() {
+    soundFx.tap();
+    this.showScreen(this.state.listaGastosReturnScreen || 'GASTOS-MENU');
+  },
+
+  renderListaGastos(items, filterCategory) {
+    const container = document.getElementById('lista-gastos-container');
+    if (!container) return;
+
+    if (!items.length) {
+      const hintHtml = filterCategory === 'GRIFO' && this.state.modoGuiado
+        ? `<div class="mt-3 bg-amber-50 border border-amber-300 rounded-xl p-3 text-left text-[11px] text-amber-900">
+             <b>Módulo 3:</b> Para habilitar el registro en <b>GRIFO</b>, primero debes ir al menú <b>⋮ → Demora</b> y registrar una demora con motivo <i>"Demora por abastecimiento grifo"</i>.
+           </div>`
+        : '';
+      container.innerHTML = `
+        <div class="bg-white rounded-xl border border-slate-200 p-6 text-center space-y-2 mt-4">
+          <i class="fa-regular fa-folder-open text-3xl text-slate-300"></i>
+          <div class="text-xs font-bold text-slate-600">Sin registros en ${filterCategory || 'gastos'}</div>
+          <p class="text-[11px] text-slate-400">Los comprobantes registrados en esta ruta aparecerán aquí.</p>
+          ${hintHtml}
+        </div>
+      `;
+      return;
+    }
+
+    const dni = this.state.driverDni || '99999999';
+    container.innerHTML = items.map(g => {
+      const docBadge = g.tipoDoc
+        ? `${g.tipoDoc} ${g.serie ? g.serie + ' ' : ''}- ${g.numDoc}`
+        : `- ${g.numDoc || '000000'}`;
+      const statusCls = g.estado === 'APROBADO' ? 'bg-[#43a047] text-white' : 'bg-slate-400 text-white';
+      const galInfo = g.categoria === 'GRIFO'
+        ? `<span class="text-[10px] text-slate-500 ml-2">Galones: <b>${g.galones || 0}</b></span>`
+        : '';
+      const thumbHtml = g.fotoUrl
+        ? `<img src="${g.fotoUrl}" alt="Comprobante" class="w-11 h-12 rounded border border-slate-200 object-cover shrink-0">`
+        : `<div class="w-9 h-9 rounded-full bg-slate-500 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-exclamation text-sm"></i></div>`;
+
+      const canSwipeEdit = g.categoria === 'GRIFO';
+      const innerCard = `
+        <div class="${canSwipeEdit ? 'swipe-body' : ''} bg-white p-3 flex items-center justify-between space-x-2">
+          <div class="space-y-1.5 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-[#5A7190] text-white text-[10px] font-bold">${docBadge}</span>
+              <span class="px-2 py-0.5 rounded bg-[#43a047] text-white text-[10px] font-bold">${g.categoria}</span>
+              <span class="px-2 py-0.5 rounded ${statusCls} text-[10px] font-bold">${g.estado}</span>
+            </div>
+            <div class="flex items-center space-x-2 text-xs text-slate-800">
+              <i class="fa-solid fa-wallet text-slate-800"></i>
+              <span class="font-bold">s/.${g.monto}</span>
+              <i class="fa-solid fa-user text-[#2196F3] text-[11px]"></i>
+              <span class="text-[11px] text-slate-600 font-mono">${dni}</span>
+              ${galInfo}
+            </div>
+            <div class="flex items-center space-x-3 text-[10px] text-slate-600">
+              <span><i class="fa-regular fa-calendar text-blue-600 mr-1"></i>Fecha: ${g.fecha}</span>
+              <span><i class="fa-regular fa-clock text-blue-600 mr-1"></i>Hora: ${g.hora}</span>
+            </div>
+          </div>
+          ${thumbHtml}
+        </div>
+      `;
+
+      if (!canSwipeEdit) {
+        return `<div class="rounded-lg shadow-sm border border-slate-200 overflow-hidden bg-white">${innerCard}</div>`;
+      }
+
+      return `
+        <div class="swipe-row gasto-row gasto-swipe rounded-lg shadow-sm border border-slate-200 bg-white">
+          <div class="swipe-btns">
+            <button type="button" onclick="app.openEditGasto('${g.id}')" class="bg-[#43a047] hover:bg-[#388e3c] text-white px-2 font-medium text-[11px] flex flex-col items-center justify-center space-y-1">
+              <i class="fa-solid fa-pencil text-sm"></i>
+              <span>Editar</span>
+            </button>
+          </div>
+          ${innerCard}
+        </div>
+      `;
+    }).join('');
+
+    this.initSwipeHandlers();
+  },
+
+  openEditGasto(gastoId) {
+    this.closeAllSwipes();
+    const r = this.state.routes[this.state.activeRouteKey];
+    const g = (r.gastos || []).find(item => item.id === gastoId);
+    if (!g) return;
+    this.openGastoForm(g.categoria, g);
+  },
+
+  // ================== MÓDULO 3: DEMORAS Y VÍNCULO CON GRIFO ==================
+  goToDemora() {
+    this.closeDropdown();
+    this.closeAllSwipes();
+    soundFx.tap();
+    const dniEl = document.getElementById('demora-header-dni');
+    if (dniEl) dniEl.innerText = this.state.driverDni || '99999999';
+
+    // Poblar terminales de salida y llegada
+    const r = this.state.routes[this.state.activeRouteKey];
+    const routeTerms = (r?.escalas || []).map(e => e.name);
+    const allTerms = Array.from(new Set([...TERMINALES_LIST, ...routeTerms]));
+
+    const selOrg = document.getElementById('select-demora-origen');
+    const selDst = document.getElementById('select-demora-destino');
+    if (selOrg) {
+      selOrg.innerHTML = '<option value="">Seleccione terminal de salida</option>' +
+        allTerms.map(t => `<option value="${t}">${t}</option>`).join('');
+    }
+    if (selDst) {
+      selDst.innerHTML = '<option value="">Seleccione terminal de llegada</option>' +
+        allTerms.map(t => `<option value="${t}">${t}</option>`).join('');
+    }
+
+    this.syncDemoraCardsUI();
+    this.showScreen('DEMORA');
+  },
+
+  backFromDemora() {
+    soundFx.tap();
+    this.setupP04();
+    this.showScreen('P04');
+  },
+
+  onDemoraTipoChange(val) {
+    this.updateGuiaPaso();
+  },
+
+  syncDemoraCardsUI() {
+    const r = this.state.routes[this.state.activeRouteKey];
+    const active = (r.demoras || []).find(d => d.id === this.state.activeDemoraId);
+    const inFecha = document.getElementById('demora-inicio-fecha');
+    const inHora = document.getElementById('demora-inicio-hora');
+    const iconIn = document.getElementById('icon-demora-inicio');
+
+    if (active) {
+      inFecha?.classList.remove('live-date-label');
+      inHora?.classList.remove('live-time-label');
+      if (inFecha) inFecha.innerText = active.inicioFecha;
+      if (inHora) inHora.innerText = active.inicioHora;
+      if (iconIn) iconIn.className = 'fa-solid fa-check';
+    } else {
+      inFecha?.classList.add('live-date-label');
+      inHora?.classList.add('live-time-label');
+      if (inFecha) inFecha.innerText = this.getNowDateStr();
+      if (inHora) inHora.innerText = this.getNowTimeStr(true);
+      if (iconIn) iconIn.className = 'fa-solid fa-pencil';
+    }
+  },
+
+  submitInicioDemora() {
+    soundFx.tap();
+    if (this.state.activeDemoraId) {
+      this.showAndroidAlert('Alerta', 'Ya tienes una demora en curso. Presiona FIN para cerrarla.', false);
+      return;
+    }
+    const r = this.state.routes[this.state.activeRouteKey];
+    const tipo = document.getElementById('select-demora-tipo')?.value || '';
+    const motivo = document.getElementById('select-demora-motivo')?.value || '';
+    const origen = document.getElementById('select-demora-origen')?.value || '';
+    const destino = document.getElementById('select-demora-destino')?.value || '';
+    const obs = (document.getElementById('input-demora-obs')?.value || '').trim();
+
+    if (!tipo || !motivo || !origen || !destino || !obs) {
+      this.recordError(
+        'ERR_DEMORA_CAMPOS_INCOMPLETOS',
+        'Intentó iniciar Demora con campos vacíos',
+        `Faltaron datos al iniciar demora (tipo="${tipo}", motivo="${motivo}", origen="${origen}", destino="${destino}", obs="${obs}").`,
+        'MEDIO',
+        'DEMORA'
+      );
+      this.showAndroidAlert('Alerta', 'Complete tipo, motivo, terminales y observaciones para iniciar la demora.', false);
+      return;
+    }
+
+    const demora = {
+      id: `dem_${Date.now()}`,
+      tipo,
+      motivo,
+      origen,
+      destino,
+      obs,
+      fotoUrl: this.state.demoraFotoUrl,
+      inicioFecha: this.getNowDateStr(),
+      inicioHora: this.getNowTimeStr(true),
+      finFecha: null,
+      finHora: null
+    };
+
+    if (!r.demoras) r.demoras = [];
+    r.demoras.unshift(demora);
+    this.state.activeDemoraId = demora.id;
+
+    // Regla clave del Video 3: Demora por abastecimiento grifo crea automáticamente el apartado PENDIENTE en GRIFO
+    if (motivo === 'Demora por abastecimiento grifo') {
+      if (!r.gastos) r.gastos = [];
+      r.gastos.unshift({
+        id: `grifo_${Date.now()}`,
+        categoria: 'GRIFO',
+        modalidad: 'CONTADO',
+        tipoDoc: 'FA',
+        serie: '',
+        numDoc: '000000',
+        ruc: '',
+        proveedor: '',
+        galones: 0,
+        costoGalon: 0,
+        monto: 0,
+        km: '',
+        obs: '',
+        fotoUrl: null,
+        estado: 'PENDIENTE',
+        fecha: demora.inicioFecha,
+        hora: demora.inicioHora,
+        demoraId: demora.id
+      });
+    }
+
+    this.syncDemoraCardsUI();
+    this.updateGuiaPaso();
+    this.showAndroidAlert('Alerta', 'Inicio de demora registrada con éxito', false);
+  },
+
+  promptFinDemora() {
+    soundFx.tap();
+    if (!this.state.activeDemoraId) {
+      this.recordError(
+        'ERR_FIN_DEMORA_SIN_INICIO',
+        'Intentó marcar FIN de demora sin haber iniciado una demora',
+        'El conductor presionó FIN en Registro de demora antes de registrar el INICIO.',
+        'MEDIO',
+        'DEMORA'
+      );
+      this.showAndroidAlert('Alerta', 'Primero debes registrar el INICIO de la demora.', false);
+      return;
+    }
+
+    this.showAndroidAlert('Alerta', '¿Está seguro de querer registrar fin de demora?', true, () => {
+      this.confirmFinDemora();
+    });
+  },
+
+  confirmFinDemora() {
+    const r = this.state.routes[this.state.activeRouteKey];
+    const dem = (r.demoras || []).find(d => d.id === this.state.activeDemoraId);
+    if (dem) {
+      dem.finFecha = this.getNowDateStr();
+      dem.finHora = this.getNowTimeStr(true);
+    }
+    this.state.activeDemoraId = null;
+    this.removeDemoraFoto();
+
+    // Limpiar selects y observaciones para una nueva demora
+    ['select-demora-tipo', 'select-demora-motivo', 'select-demora-origen', 'select-demora-destino', 'input-demora-obs'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+
+    this.syncDemoraCardsUI();
+    this.updateGuiaPaso();
+    this.showAndroidAlert('Alerta', 'Fin de demora registrada con éxito', false);
+  },
+
+  openListaDemoras() {
+    soundFx.tap();
+    const r = this.state.routes[this.state.activeRouteKey];
+    const sub = document.getElementById('lista-demoras-subtitle');
+    if (sub) sub.innerText = this.state.driverDni || '99999999';
+    const cont = document.getElementById('lista-demoras-container');
+    if (cont) {
+      const items = r.demoras || [];
+      if (!items.length) {
+        cont.innerHTML = `
+          <div class="bg-white rounded-xl border border-slate-200 p-6 text-center space-y-2 mt-4">
+            <i class="fa-regular fa-clock text-3xl text-slate-300"></i>
+            <div class="text-xs font-bold text-slate-600">Sin demoras registradas</div>
+          </div>`;
+      } else {
+        cont.innerHTML = items.map(d => `
+          <div class="bg-white rounded-lg border border-slate-200 p-3 space-y-1.5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-[#5A7190] text-white text-[10px] font-bold">${d.tipo}</span>
+              <span class="px-2 py-0.5 rounded ${d.finHora ? 'bg-[#43a047]' : 'bg-app-ambar'} text-white text-[10px] font-bold">
+                ${d.finHora ? 'COMPLETADO' : 'EN CURSO'}
+              </span>
+            </div>
+            <div class="text-xs font-bold text-slate-800">${d.motivo}</div>
+            <div class="text-[10px] text-slate-600">${d.origen} → ${d.destino}</div>
+            <div class="flex items-center space-x-3 text-[10px] text-slate-500 font-mono">
+              <span>Inicio: ${d.inicioHora}</span>
+              <span>Fin: ${d.finHora || '--:--:--'}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+    this.showScreen('LISTA-DEMORAS');
+  },
+
+  showAndroidAlert(title, message, showCancel = false, onOk = null) {
+    const tEl = document.getElementById('modal-android-alert-title');
+    const mEl = document.getElementById('modal-android-alert-msg');
+    const cBtn = document.getElementById('btn-android-alert-cancel');
+    if (tEl) tEl.innerText = title || 'Alerta';
+    if (mEl) mEl.innerText = message || '';
+    if (cBtn) cBtn.classList.toggle('hidden', !showCancel);
+    this.state.androidAlertCallback = onOk;
+    document.getElementById('modal-android-alert')?.classList.remove('hidden');
+  },
+
+  closeAndroidAlert(confirmed) {
+    soundFx.tap();
+    document.getElementById('modal-android-alert')?.classList.add('hidden');
+    const cb = this.state.androidAlertCallback;
+    this.state.androidAlertCallback = null;
+    if (confirmed && typeof cb === 'function') {
+      cb();
+    }
   },
 
   openExitoModal(msg, callback) {

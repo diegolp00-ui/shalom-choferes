@@ -1,5 +1,5 @@
 // Service Worker para modo offline y PWA del Simulador Shalom Choferes
-const CACHE_NAME = 'shalom-choferes-v22';
+const CACHE_NAME = 'shalom-choferes-v23';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -9,6 +9,17 @@ const ASSETS_TO_CACHE = [
   './assets/logos/logo.svg',
   './assets/logos/logo.png',
   './assets/images/user-default.png',
+  './assets/images/iconos2.png',
+  './assets/images/iconos3.png',
+  './assets/images/iconos4.png',
+  './assets/images/iconos5.png',
+  './assets/images/iconos6.png',
+  './assets/images/iconos7.png',
+  './assets/images/icono_olas.png',
+  './assets/images/urea.png',
+  './assets/images/llanta_parchada.png',
+  './assets/images/driver.png',
+  './assets/sounds/qr_beep_pitido_fuerte.wav',
   './assets/fonts/Inter-Regular.ttf',
   './assets/fonts/Inter-Medium.ttf',
   './assets/fonts/Inter-SemiBold.ttf',

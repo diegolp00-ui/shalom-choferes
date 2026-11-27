@@ -789,6 +789,44 @@ const KNOWN_DRIVERS = {
   }
 };
 
+const PROVEEDORES_CATALOG = [
+  // Peajes / Concesionarias Viales
+  { ruc: '20511465061', name: 'CONCESIONARIA VIAL DEL PERU S.A', tipo: 'PEAJE' },
+  { ruc: '20523947957', name: 'CONCESIONARIA VIAL DEL SOL S.A', tipo: 'PEAJE' },
+  { ruc: '20557644416', name: 'CONCESIONARIA VIAL SIERRA NORTE S.A.', tipo: 'PEAJE' },
+  { ruc: '20369377142', name: 'RED VIAL 5 S.A.', tipo: 'PEAJE' },
+  { ruc: '20505269650', name: 'AUTOPISTA DEL NORTE S.A.C.', tipo: 'PEAJE' },
+  { ruc: '20509198207', name: 'RUTAS DE LIMA S.A.C.', tipo: 'PEAJE' },
+  { ruc: '20524627310', name: 'LIMA EXPRESA S.A.C.', tipo: 'PEAJE' },
+  { ruc: '20514659675', name: 'DEVIANDES PERU S.A.C.', tipo: 'PEAJE' },
+  { ruc: '20517372587', name: 'COVIPERU S.A.', tipo: 'PEAJE' },
+  { ruc: '20508843683', name: 'SURVIAL S.A.', tipo: 'PEAJE' },
+  // Grifos / Combustible (Diésel, GNV, GNL)
+  { ruc: '20601717591', name: 'INVERSIONES CHICLAYO E HIJOS S.A.C.', tipo: 'GRIFO' },
+  { ruc: '20566041857', name: 'ARRESTALDI COMBUSTIBLES S.A.C.', tipo: 'GRIFO' },
+  { ruc: '20512528458', name: 'COESTI S.A. (PRIMAX)', tipo: 'GRIFO' },
+  { ruc: '20100128218', name: 'PETROLEOS DEL PERU - PETROPERU S.A.', tipo: 'GRIFO' },
+  { ruc: '20330033313', name: 'REPSOL COMERCIAL S.A.C.', tipo: 'GRIFO' },
+  { ruc: '20504743307', name: 'GAZEL PERU S.A.C. (GNV / GNL)', tipo: 'GRIFO', isGas: true },
+  { ruc: '20516724749', name: 'EVA ENERGY S.A.C. (GNL)', tipo: 'GRIFO', isGas: true },
+  { ruc: '20600978251', name: 'ESTACION DE SERVICIOS SAN JOSE S.A.C.', tipo: 'GRIFO' },
+  // Otros servicios de ruta
+  { ruc: '20602451120', name: 'AUTOPARTES LIMPIAR S.A.C.', tipo: 'OTROS' },
+  { ruc: '20611837265', name: 'BALBOA MOTORS S.A.C.', tipo: 'OTROS' },
+  { ruc: '20548123901', name: 'SERVICIOS GENERALES RUTA PERU S.A.C.', tipo: 'OTROS' }
+];
+
+const TERMINALES_LIST = [
+  'HUACHIPA CO',
+  'MAGDALENA DEL MAR',
+  'AV. LA MARINA',
+  'OVALO HUANCHACO CO',
+  'EMANCIPACION CO DOS DE MAYO',
+  'AV MEXICO CO',
+  'AV. LAS PALMERAS',
+  'TRUJILLO'
+];
+
 function getFreshRoutes(isDemo) {
   return {
     IDA: {
@@ -799,7 +837,11 @@ function getFreshRoutes(isDemo) {
       kmFin: '',
       candados: '',
       candadosFin: '',
+      montoInicial: 0,
       evidenciaAdjuntada: false,
+      gastos: [],
+      demoras: [],
+      grifoSinDemoraLogged: false,
       escalas: [
         { name: 'HUACHIPA CO', isOrigin: true, isDest: false, status: 'PENDIENTE', km: '', llegada: null, salida: null, precinto: '2', embarcados: 97, grt: 95, llegadaPrev: '--:--', salidaPrev: '12:50' },
         { name: 'MAGDALENA DEL MAR', isOrigin: false, isDest: false, status: 'PENDIENTE', km: '', llegada: null, salida: null, precinto: '', embarcados: 0, grt: 0, llegadaPrev: '13:00', salidaPrev: '13:10' },
@@ -814,7 +856,11 @@ function getFreshRoutes(isDemo) {
       kmFin: '',
       candados: '',
       candadosFin: '',
+      montoInicial: 0,
       evidenciaAdjuntada: false,
+      gastos: [],
+      demoras: [],
+      grifoSinDemoraLogged: false,
       escalas: [
         { name: 'AV. LA MARINA', isOrigin: true, isDest: false, status: 'PENDIENTE', km: '', llegada: null, salida: null, precinto: '', embarcados: 370, grt: 368, llegadaPrev: '--:--', salidaPrev: '15:00' },
         { name: 'HUACHIPA CO', isOrigin: false, isDest: true, status: 'PENDIENTE', km: '', llegada: null, salida: null, precinto: '', embarcados: 0, grt: 0, llegadaPrev: '15:30', salidaPrev: '--:--' }
@@ -837,9 +883,25 @@ const app = {
     driverCelular: '',
     fotoTomada: false,
     fotoDataUrl: null,
+    photoTarget: 'ESCALA',
     modoGuiado: false,
+    guideModule: 'M1',
     currentStepIdx: 1,
     cameraStream: null,
+    gastosReturnScreen: 'P04',
+    listaGastosFilter: null,
+    listaGastosReturnScreen: 'GASTOS-MENU',
+    currentGastoCategory: 'PEAJE',
+    editingGastoId: null,
+    gastoModalidad: 'CONTADO',
+    gastoProveedorSelected: null,
+    gastoFotoUrl: null,
+    grifoPracticeMode: 'DIESEL',
+    grifoTicketUsed: false,
+    activeDemoraId: null,
+    demoraFotoUrl: null,
+    incidenciaEscalaIdx: 0,
+    androidAlertCallback: null,
     profiles: {},
     routes: getFreshRoutes(false)
   },
@@ -857,7 +919,7 @@ const app = {
     if ('caches' in window) {
       caches.keys().then(keys => {
         keys.forEach(k => {
-          if (k !== 'shalom-choferes-v22') {
+          if (k !== 'shalom-choferes-v23') {
             caches.delete(k);
           }
         });
@@ -914,6 +976,8 @@ const app = {
         document.querySelectorAll('.live-time-label').forEach(el => {
           el.innerText = fullTimeStr;
         });
+        const gastoDt = document.getElementById('gasto-form-datetime');
+        if (gastoDt) gastoDt.innerText = `${dateStr} ${fullTimeStr}`;
         const r = this.state.routes[this.state.activeRouteKey];
         if (r && r.status === 'PENDIENTE') {
           const p04InFecha = document.getElementById('p04-inicio-fecha');
@@ -1248,7 +1312,7 @@ const app = {
     if (p02IdaPlaca) p02IdaPlaca.innerText = placa;
     if (p02RetPlaca) p02RetPlaca.innerText = placa;
 
-    // Resetear badges de tarjetas en P02
+    // Resetear badges y botones swipe de tarjetas en P02
     const badgeIda = document.getElementById('badge-p02-ida');
     if (badgeIda) {
       badgeIda.innerText = 'PENDIENTE';
@@ -1266,6 +1330,12 @@ const app = {
     if (difIda) difIda.innerText = '0';
     const difRet = document.getElementById('lbl-p02-ret-difkm');
     if (difRet) difRet.innerText = '0';
+    const galIda = document.getElementById('lbl-p02-ida-galones');
+    if (galIda) galIda.innerText = '0';
+    const galRet = document.getElementById('lbl-p02-ret-galones');
+    if (galRet) galRet.innerText = '0';
+    this.updateRouteSwipeActions('IDA');
+    this.updateRouteSwipeActions('RET');
 
     // Datos de Chofer 1 en P04 (Inicio y Fin de Ruta)
     const p04Dni = document.getElementById('p04-driver-dni');
@@ -1318,6 +1388,10 @@ const app = {
 
     this.state.activeRouteKey = 'IDA';
     this.state.selectedEscalaIdx = 0;
+    this.state.activeDemoraId = null;
+    this.state.editingGastoId = null;
+    this.removeDemoraFoto();
+    this.removeGastoFoto();
     this.state.routes = getFreshRoutes(this.state.isDemoMode);
     this.syncDriverUI();
     this.renderPerfilView();
@@ -1342,7 +1416,8 @@ const app = {
     soundFx.tap();
     const allScreens = [
       'login', 'p01', 'p02', 'p04', 'p05', 'p07',
-      'perfil', 'cargueros', 'pdf', 'cdtalleres', 'lavado', 'grifos', 'manifiesto', 'evaluaciones'
+      'perfil', 'cargueros', 'pdf', 'cdtalleres', 'lavado', 'grifos', 'manifiesto', 'evaluaciones',
+      'gastos-menu', 'gasto-form', 'lista-gastos', 'demora', 'lista-demoras'
     ];
     allScreens.forEach(s => {
       const el = document.getElementById(`view-${s}`);
@@ -1423,12 +1498,36 @@ const app = {
     }
   },
 
+  setGuideModule(mod) {
+    soundFx.tap();
+    this.state.guideModule = mod;
+    ['M1', 'M2', 'M3'].forEach(m => {
+      const btn = document.getElementById(`btn-guide-${m.toLowerCase()}`);
+      if (!btn) return;
+      if (m === mod) {
+        btn.className = 'px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-amber-500 text-white shadow-sm';
+      } else {
+        btn.className = 'px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-white/15 text-blue-100 hover:bg-white/25';
+      }
+    });
+    // Si estamos en ticket de práctica grifo, mostrar hint en modo guiado
+    const hintD = document.getElementById('ticket-hint-diesel');
+    const hintG = document.getElementById('ticket-hint-gnv');
+    if (hintD) hintD.classList.toggle('hidden', !this.state.modoGuiado);
+    if (hintG) hintG.classList.toggle('hidden', !this.state.modoGuiado);
+    this.updateGuiaPaso();
+  },
+
   toggleModoGuiado() {
     this.state.modoGuiado = !this.state.modoGuiado;
     const banner = document.getElementById('training-guide-banner');
     if (banner) {
       banner.style.display = this.state.modoGuiado ? 'flex' : 'none';
     }
+    const hintD = document.getElementById('ticket-hint-diesel');
+    const hintG = document.getElementById('ticket-hint-gnv');
+    if (hintD) hintD.classList.toggle('hidden', !this.state.modoGuiado);
+    if (hintG) hintG.classList.toggle('hidden', !this.state.modoGuiado);
     this.updateGuiaPaso();
   },
 
@@ -1447,6 +1546,7 @@ const app = {
     document.querySelectorAll('.highlight-step').forEach(el => el.classList.remove('highlight-step'));
 
     const r = this.state.routes[this.state.activeRouteKey];
+    const mod = this.state.guideModule || 'M1';
     let msg = '';
 
     const isVisible = id => {
@@ -1458,22 +1558,33 @@ const app = {
       msg = 'Ingresa tu DNI en Usuario y tu mismo DNI en Contraseña, luego pulsa INGRESAR.';
       document.getElementById('btn-login-submit')?.classList.add('highlight-step');
     } else if (isVisible('view-p01')) {
-      msg = 'Selecciona "Programación" para iniciar y operar tu ruta asignada.';
+      msg = 'Selecciona "Programación" para iniciar tu ruta y practicar los 3 módulos.';
       document.getElementById('btn-to-programacion')?.classList.add('highlight-step');
     } else if (isVisible('view-p02')) {
       if (r.status === 'PENDIENTE') {
         msg = 'Desliza la tarjeta de RUTA IDA a la izquierda y pulsa INGRESAR.';
       } else if (r.status === 'PROCESO') {
-        msg = 'Continúa en la RUTA IDA: desliza a la izquierda y pulsa INGRESAR.';
+        msg = mod === 'M2'
+          ? 'M2: Desliza la tarjeta EN PROCESO y pulsa GASTOS (o INGRESAR -> menú ⋮ -> Gastos).'
+          : 'Continúa en la RUTA IDA: desliza a la izquierda y pulsa INGRESAR.';
       } else {
         msg = '¡Ruta IDA completada! Ahora desliza el RETORNO y pulsa INGRESAR.';
       }
     } else if (isVisible('view-p04')) {
       if (r.status === 'PENDIENTE') {
-        msg = this.state.isDemoMode
-          ? 'Verifica kilometraje inicial y pulsa "GRABAR INICIO DE RUTA".'
-          : 'Escribe el KILOMETRAJE inicial y N° CANDADOS, luego pulsa "GRABAR INICIO DE RUTA".';
+        msg = 'Escribe el KILOMETRAJE inicial y N° CANDADOS, luego pulsa "GRABAR INICIO DE RUTA".';
         document.getElementById('btn-p04-grabar-inicio')?.classList.add('highlight-step');
+      } else if (mod === 'M2') {
+        msg = 'M2: Pulsa el menú de 3 puntos (⋮) y selecciona "Gastos" para registrar Peaje o Viáticos.';
+        document.getElementById('btn-p04-menu')?.classList.add('highlight-step');
+      } else if (mod === 'M3') {
+        const hasGrifoPending = (r.gastos || []).some(g => g.categoria === 'GRIFO' && g.monto === 0);
+        if (!hasGrifoPending) {
+          msg = 'M3 (Paso 1): Pulsa ⋮ y elige "Demora" antes de registrar abastecimiento de grifo.';
+        } else {
+          msg = 'M3 (Paso 2): Ya registraste la demora. Ahora entra a ⋮ -> "Gastos" -> "GRIFO".';
+        }
+        document.getElementById('btn-p04-menu')?.classList.add('highlight-step');
       } else {
         const allEscalasDone = r.escalas.every(e => e.status === 'COMPLETADO');
         if (allEscalasDone && r.status !== 'COMPLETADO') {
@@ -1516,6 +1627,42 @@ const app = {
       } else {
         msg = 'Escala finalizada. Regresa con la flecha superior.';
       }
+    } else if (isVisible('view-gastos-menu')) {
+      if (mod === 'M3') {
+        const hasGrifo = (r.gastos || []).some(g => g.categoria === 'GRIFO');
+        msg = hasGrifo
+          ? 'M3: Entra a "GRIFO" para editar el abastecimiento generado por tu demora.'
+          : 'M3: Recuerda registrar primero la Demora por abastecimiento grifo antes de entrar a GRIFO.';
+        document.getElementById('btn-gasto-cat-grifo')?.classList.add('highlight-step');
+      } else {
+        msg = 'M2: Selecciona "PEAJE" o "VIATICOS" para registrar tu gasto y foto de comprobante.';
+        document.getElementById('btn-gasto-cat-peaje')?.classList.add('highlight-step');
+      }
+    } else if (isVisible('view-gasto-form')) {
+      if (this.state.currentGastoCategory === 'GRIFO') {
+        msg = 'M3: Si es GNV/GNL, divide los m³ entre 3.785 antes de colocar GALONES. Adjunta foto y pulsa ACTUALIZAR GASTO.';
+      } else if (this.state.currentGastoCategory === 'VIATICOS') {
+        msg = 'M2 Viáticos: Ingresa MONTO, observaciones, adjunta foto del comprobante y pulsa REGISTRAR GASTO.';
+      } else {
+        msg = 'M2 Peaje: Ingresa SERIE, N° DOCUMENTO, PROVEEDOR, MONTO, adjunta foto y pulsa REGISTRAR GASTO.';
+      }
+    } else if (isVisible('view-lista-gastos')) {
+      if (this.state.listaGastosFilter === 'GRIFO') {
+        const items = (r.gastos || []).filter(g => g.categoria === 'GRIFO');
+        msg = items.length
+          ? 'M3: Desliza el registro de GRIFO hacia la izquierda y pulsa "Editar" para completar el comprobante.'
+          : 'M3: Lista vacía porque falta registrar la Demora ("Demora por abastecimiento grifo"). Regresa y abre Demora.';
+      } else {
+        msg = 'Historial de gastos registrados con fecha, hora, monto y comprobante.';
+      }
+    } else if (isVisible('view-demora')) {
+      if (!this.state.activeDemoraId) {
+        msg = 'M3 (Paso 1): Elige Tipo ("Demora De Transporte"), Motivo ("Demora por abastecimiento grifo"), terminales, pon "." en Obs. y toca INICIO.';
+        document.getElementById('btn-demora-inicio')?.classList.add('highlight-step');
+      } else {
+        msg = 'M3 (Paso 2): Al terminar de abastecer, toca la tarjeta rosa "FIN" para cerrar la demora.';
+        document.getElementById('btn-demora-fin')?.classList.add('highlight-step');
+      }
     } else if (isVisible('view-perfil')) {
       msg = 'Aquí puedes consultar los datos del conductor y el vehículo asignado.';
     } else {
@@ -1527,7 +1674,7 @@ const app = {
 
   closeAllSwipes() {
     document.querySelectorAll('.swipe-row').forEach(row => {
-      row.classList.remove('open-programacion', 'open-escalas');
+      row.classList.remove('open-programacion', 'open-escalas', 'open-gastos');
     });
   },
 
@@ -1544,8 +1691,8 @@ const app = {
 
     document.addEventListener('pointerdown', (e) => {
       if (e.target.closest('.swipe-btns')) return;
-      const hasOpen = document.querySelector('.swipe-row.open-programacion, .swipe-row.open-escalas');
-      if (hasOpen && !e.target.closest('.swipe-row.open-programacion, .swipe-row.open-escalas')) {
+      const hasOpen = document.querySelector('.swipe-row.open-programacion, .swipe-row.open-escalas, .swipe-row.open-gastos');
+      if (hasOpen && !e.target.closest('.swipe-row.open-programacion, .swipe-row.open-escalas, .swipe-row.open-gastos')) {
         this.closeAllSwipes();
         haptics.light();
       }
@@ -1604,7 +1751,9 @@ const app = {
         if (diffY > Math.abs(diffX) && !isMoving) return;
 
         isMoving = true;
-        const cls = row.classList.contains('escala-row') ? 'open-escalas' : 'open-programacion';
+        const cls = row.classList.contains('escala-row')
+          ? 'open-escalas'
+          : (row.classList.contains('gasto-row') ? 'open-gastos' : 'open-programacion');
         const isOpen = row.classList.contains(cls);
 
         if (diffX > 30) {
@@ -1626,7 +1775,9 @@ const app = {
       row.addEventListener('touchend', e => {
         if (e.target.closest('.swipe-btns')) return;
         const diffX = startX - currentX;
-        const cls = row.classList.contains('escala-row') ? 'open-escalas' : 'open-programacion';
+        const cls = row.classList.contains('escala-row')
+          ? 'open-escalas'
+          : (row.classList.contains('gasto-row') ? 'open-gastos' : 'open-programacion');
         if (diffX < -15 && row.classList.contains(cls)) {
           row.classList.remove(cls);
           haptics.light();
@@ -1644,7 +1795,9 @@ const app = {
       window.addEventListener('mousemove', e => {
         if (!isDown) return;
         const diffX = startX - e.clientX;
-        const cls = row.classList.contains('escala-row') ? 'open-escalas' : 'open-programacion';
+        const cls = row.classList.contains('escala-row')
+          ? 'open-escalas'
+          : (row.classList.contains('gasto-row') ? 'open-gastos' : 'open-programacion');
 
         if (diffX > 25) {
           this.closeAllSwipes();
@@ -1750,6 +1903,17 @@ const app = {
 
     const btnGrabarInicio = document.getElementById('btn-p04-grabar-inicio');
     const pencilInicio = document.getElementById('p04-pencil-inicio');
+
+    const montoInicioEl = document.getElementById('input-p04-monto-inicio');
+    const montoFinEl = document.getElementById('input-p04-monto-fin');
+    const montoIniVal = Number(r.montoInicial || 0);
+    const totalContado = (r.gastos || [])
+      .filter(g => g.modalidad === 'CONTADO' && Number(g.monto) > 0)
+      .reduce((acc, g) => acc + Number(g.monto), 0);
+    if (montoInicioEl) montoInicioEl.value = montoIniVal.toFixed(2);
+    if (montoFinEl) {
+      montoFinEl.value = totalContado > 0 ? (montoIniVal - totalContado).toFixed(0) : '0';
+    }
 
     if (r.status === 'PROCESO' || r.status === 'COMPLETADO') {
       pencilInicio?.classList.remove('hidden');
@@ -1877,6 +2041,7 @@ const app = {
       if (difKm) difKm.innerText = `${r.kmInicio}`;
     }
 
+    this.updateRouteSwipeActions(this.state.activeRouteKey);
     this.setupP04();
     this.openExitoModal('Inicio de ruta registrado con éxito.', () => {});
   },
@@ -1892,20 +2057,33 @@ const app = {
 
     r.escalas.forEach((esc, idx) => {
       const card = document.createElement('div');
-      card.className = 'swipe-row escala-row rounded-md shadow-sm border border-slate-200 bg-white';
+      const isDone = esc.status === 'COMPLETADO';
+      const multiCls = isDone ? 'escala-multi-2' : 'escala-multi-3';
+      card.className = `swipe-row escala-row ${multiCls} rounded-md shadow-sm border border-slate-200 bg-white`;
 
       let badgeBg = 'bg-[#E0226C] text-white';
       if (esc.status === 'PROCESO') badgeBg = 'bg-app-ambar text-white';
       if (esc.status === 'COMPLETADO') badgeBg = 'bg-app-verde text-white';
 
       const kmLabel = esc.km !== '' && esc.km !== null && esc.km !== undefined ? `${esc.km} Km` : '';
+      const cancelLabel = esc.status === 'PROCESO' ? 'CANCELAR' : 'OMITIR';
+      const cancelIcon = esc.status === 'PROCESO' ? 'fa-circle-xmark' : 'fa-ban';
 
       card.innerHTML = `
         <div class="swipe-btns">
-          <button onclick="app.actionEscalaClick(${idx})" class="bg-[#2196F3] hover:bg-[#1E88E5] text-white px-2 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
+          <button onclick="app.actionEscalaClick(${idx})" class="bg-[#2196F3] hover:bg-[#1E88E5] text-white px-1 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
             <i class="fa-solid fa-arrow-right text-sm"></i>
             <span>INGRESAR</span>
           </button>
+          <button onclick="app.openIncidenciaEscala(${idx})" class="bg-[#3949AB] hover:bg-[#303F9F] text-white px-1 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
+            <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+            <span>INCIDENCIAS</span>
+          </button>
+          ${!isDone ? `
+          <button onclick="app.actionOmitirEscala(${idx})" class="bg-[#E53935] hover:bg-[#C62828] text-white px-1 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
+            <i class="fa-solid ${cancelIcon} text-sm"></i>
+            <span>${cancelLabel}</span>
+          </button>` : ''}
         </div>
 
         <div onclick="app.handleEscalaCardClick(event, ${idx})" class="swipe-body p-3.5 space-y-2.5 bg-white">
@@ -2196,18 +2374,24 @@ const app = {
     }
     document.getElementById('modal-p09-date').innerText = this.getNowDateStr();
     document.getElementById('modal-p09-clock').innerText = this.getNowTimeStr(true);
+    const tipoSel = document.getElementById('select-p09-tipo');
+    const oriSel = document.getElementById('select-p09-orientacion');
+    if (tipoSel) tipoSel.value = '';
+    if (oriSel) oriSel.value = '';
     document.getElementById('modal-p09')?.classList.remove('hidden');
   },
 
   irDirectoAdjuntarEvidencia() {
     soundFx.tap();
     document.getElementById('modal-alerta-evidencia')?.classList.add('hidden');
-    this.openModalFoto();
+    this.openModalFoto('ESCALA');
   },
 
-  openModalFoto() {
+  openModalFoto(target = 'ESCALA') {
     soundFx.tap();
+    this.state.photoTarget = target || 'ESCALA';
     this.state.fotoTomada = false;
+    this.state.fotoDataUrl = null;
     document.getElementById('foto-preview-box')?.classList.remove('hidden');
     document.getElementById('foto-capturada-box')?.classList.add('hidden');
     document.getElementById('foto-video-container')?.classList.add('hidden');
@@ -2301,9 +2485,15 @@ const app = {
     document.getElementById('foto-preview-box')?.classList.add('hidden');
     document.getElementById('foto-video-container')?.classList.add('hidden');
 
+    const target = this.state.photoTarget || 'ESCALA';
+    const dataUrl = target === 'ESCALA'
+      ? "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=400&q=80"
+      : this.buildSampleReceiptDataUrl(this.state.currentGastoCategory === 'GRIFO' ? 'GRIFO' : 'PEAJE');
+    this.state.fotoDataUrl = dataUrl;
+
     const capturadaBox = document.getElementById('foto-capturada-box');
     if (capturadaBox) {
-      capturadaBox.style.backgroundImage = `url('https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=400&q=80')`;
+      capturadaBox.style.backgroundImage = `url('${dataUrl}')`;
       capturadaBox.classList.remove('hidden');
     }
 
@@ -2326,9 +2516,24 @@ const app = {
   confirmarFotoEvidencia() {
     if (!this.state.fotoTomada) return;
     this.stopCamera();
+    const target = this.state.photoTarget || 'ESCALA';
+    const dataUrl = this.state.fotoDataUrl || this.buildSampleReceiptDataUrl('PEAJE');
+    document.getElementById('modal-foto')?.classList.add('hidden');
+
+    if (target === 'GASTO') {
+      this.applyGastoFoto(dataUrl);
+      this.state.photoTarget = 'ESCALA';
+      return;
+    }
+
+    if (target === 'DEMORA') {
+      this.applyDemoraFoto(dataUrl);
+      this.state.photoTarget = 'ESCALA';
+      return;
+    }
+
     const r = this.state.routes[this.state.activeRouteKey];
     r.evidenciaAdjuntada = true;
-    document.getElementById('modal-foto')?.classList.add('hidden');
 
     this.openExitoModal('Evidencia fotográfica adjuntada con éxito. Ahora puede marcar su SALIDA.', () => {
       this.setupP07();
@@ -2582,7 +2787,1026 @@ const app = {
       document.getElementById('p02-ret-details-closed')?.classList.remove('hidden');
     }
 
+    this.updateRouteSwipeActions(key);
     this.setupP04();
+  },
+
+  // ================== ACCIONES SWIPE EXTRA MÓDULO 1 ==================
+  updateRouteSwipeActions(routeKey) {
+    const k = routeKey.toLowerCase();
+    const card = document.getElementById(`card-p02-${k}`);
+    const btnGastos = document.getElementById(`btn-swipe-${k}-gastos`);
+    const btnRelevos = document.getElementById(`btn-swipe-${k}-relevos`);
+    const btnIng = document.getElementById(`btn-swipe-${k}-ingresar`);
+    const r = this.state.routes[routeKey];
+    if (!card || !r) return;
+
+    if (r.status === 'PROCESO') {
+      card.classList.add('multi-3');
+      btnGastos?.classList.remove('hidden');
+      btnRelevos?.classList.remove('hidden');
+      if (btnIng) {
+        btnIng.classList.remove('bg-[#2196F3]', 'hover:bg-[#1E88E5]');
+        btnIng.classList.add('bg-[#43a047]', 'hover:bg-[#388e3c]');
+      }
+    } else {
+      card.classList.remove('multi-3');
+      btnGastos?.classList.add('hidden');
+      btnRelevos?.classList.add('hidden');
+      if (btnIng) {
+        btnIng.classList.remove('bg-[#43a047]', 'hover:bg-[#388e3c]');
+        btnIng.classList.add('bg-[#2196F3]', 'hover:bg-[#1E88E5]');
+      }
+    }
+  },
+
+  openRelevosInfo(routeKey) {
+    this.closeDropdown();
+    this.closeAllSwipes();
+    soundFx.tap();
+    const rk = routeKey || this.state.activeRouteKey;
+    const r = this.state.routes[rk];
+    const txt = document.getElementById('modal-relevo-text');
+    if (txt && r) {
+      txt.innerText = `Programación ${r.title}: No se registran relevos asignados en este turno.`;
+    }
+    document.getElementById('modal-relevo-info')?.classList.remove('hidden');
+  },
+
+  openIncidenciaEscala(idx) {
+    this.closeAllSwipes();
+    soundFx.tap();
+    this.state.incidenciaEscalaIdx = idx;
+    const r = this.state.routes[this.state.activeRouteKey];
+    const esc = r.escalas[idx];
+    const titleEl = document.getElementById('modal-incidencia-title');
+    if (titleEl && esc) titleEl.innerText = `Incidencia: ${esc.name}`;
+    const obsEl = document.getElementById('input-incidencia-obs');
+    if (obsEl) obsEl.value = '';
+    document.getElementById('modal-incidencia-escala')?.classList.remove('hidden');
+  },
+
+  submitIncidenciaEscala() {
+    document.getElementById('modal-incidencia-escala')?.classList.add('hidden');
+    this.openExitoModal('Incidencia registrada en la escala.', () => {});
+  },
+
+  actionOmitirEscala(idx) {
+    this.closeAllSwipes();
+    const r = this.state.routes[this.state.activeRouteKey];
+    const esc = r.escalas[idx];
+    this.recordError(
+      'ERR_INTENTO_OMITIR_ESCALA',
+      `Intentó omitir/cancelar la escala ${esc?.name || ''}`,
+      `El conductor presionó OMITIR/CANCELAR en la escala ${esc?.name || ''} de la ruta ${r.title}.`,
+      'MEDIO',
+      'P05_ESCALAS'
+    );
+    this.showAndroidAlert('Alerta', `No es posible omitir la escala "${esc?.name || ''}" programada en su hoja de ruta.`, false);
+  },
+
+  // ================== MÓDULO 2: GASTOS (MENÚ, FORMULARIOS, LISTA) ==================
+  openGastosFromRoute(routeKey) {
+    this.closeAllSwipes();
+    this.state.activeRouteKey = routeKey;
+    this.state.gastosReturnScreen = 'P02';
+    this.openGastosMenuView();
+  },
+
+  goToGastosMenu() {
+    this.closeDropdown();
+    this.closeAllSwipes();
+    this.state.gastosReturnScreen = 'P04';
+    this.openGastosMenuView();
+  },
+
+  openGastosMenuView() {
+    const r = this.state.routes[this.state.activeRouteKey];
+    const subEl = document.getElementById('gastos-menu-subtitle');
+    if (subEl && r) {
+      subEl.innerText = `${this.state.driverPlaca || 'BFS-863'} - ${r.title}`;
+    }
+    this.showScreen('GASTOS-MENU');
+  },
+
+  backFromGastosMenu() {
+    soundFx.tap();
+    const backTo = this.state.gastosReturnScreen || 'P04';
+    if (backTo === 'P04') this.setupP04();
+    this.showScreen(backTo);
+  },
+
+  selectCategoriaGasto(categoria) {
+    soundFx.tap();
+    // Video 3: Al tocar GRIFO desde el menú, va a Lista de gastos (GRIFO) donde se editan los registros creados por la Demora
+    if (categoria === 'GRIFO') {
+      this.openListaGastos('GRIFO', 'GASTOS-MENU');
+      return;
+    }
+    this.openGastoForm(categoria, null);
+  },
+
+  openGastoForm(categoria, existingGasto = null) {
+    this.state.currentGastoCategory = categoria;
+    this.state.editingGastoId = existingGasto ? existingGasto.id : null;
+    this.state.grifoTicketUsed = false;
+
+    const titleEl = document.getElementById('gasto-form-header-title');
+    const dniSubEl = document.getElementById('gasto-form-header-dni');
+    const catLbl = document.getElementById('gasto-form-cat-label');
+    const submitBtn = document.getElementById('btn-submit-gasto');
+    const dtEl = document.getElementById('gasto-form-datetime');
+
+    if (titleEl) titleEl.innerText = existingGasto ? 'Edición de Gasto' : 'Registro de Gasto';
+    if (dniSubEl) dniSubEl.innerText = this.state.driverDni || '99999999';
+    if (catLbl) catLbl.innerText = categoria;
+    if (submitBtn) submitBtn.innerText = existingGasto ? 'ACTUALIZAR GASTO' : 'REGISTRAR GASTO';
+    if (dtEl) dtEl.innerText = `${this.getNowDateStr()} ${this.getNowTimeStr(true)}`;
+
+    // Configurar visibilidad por categoría
+    const isViaticos = categoria === 'VIATICOS';
+    const isConductor = categoria === 'GASTO CONDUCTOR';
+    const isGrifo = categoria === 'GRIFO';
+    const isCombustible = isGrifo || categoria === 'UREA';
+
+    const wrapTipoDoc = document.getElementById('wrap-gasto-tipodoc');
+    const boxSerieNum = document.getElementById('box-gasto-serie-num');
+    const boxDni = document.getElementById('box-gasto-dni');
+    const boxProv = document.getElementById('box-gasto-proveedor');
+    const boxRucGrifo = document.getElementById('box-gasto-ruc-grifo');
+    const boxCombRow = document.getElementById('box-gasto-combustible-row');
+    const boxMontoStd = document.getElementById('box-gasto-monto-std');
+    const boxKm = document.getElementById('box-gasto-km');
+    const btnQr = document.getElementById('btn-qr-gasto');
+    const boxPractice = document.getElementById('box-grifo-practice-wrapper');
+
+    wrapTipoDoc?.classList.toggle('hidden', isViaticos || isConductor);
+    boxSerieNum?.classList.toggle('hidden', isViaticos || isConductor);
+    boxDni?.classList.toggle('hidden', !(isViaticos || isConductor));
+    boxProv?.classList.toggle('hidden', isViaticos || isConductor || isGrifo);
+    boxRucGrifo?.classList.toggle('hidden', !isGrifo);
+    boxCombRow?.classList.toggle('hidden', !isCombustible);
+    boxMontoStd?.classList.toggle('hidden', isCombustible);
+    boxKm?.classList.toggle('hidden', !isGrifo);
+    btnQr?.classList.toggle('hidden', isViaticos || isConductor);
+    boxPractice?.classList.toggle('hidden', !isGrifo);
+
+    // Poblar selector DNI para viáticos
+    const dniSelect = document.getElementById('select-gasto-dni');
+    if (dniSelect) {
+      const dni = this.state.driverDni || '99999999';
+      dniSelect.innerHTML = `<option value="${dni}">${dni} - ${this.state.driverName || ''}</option>`;
+    }
+
+    // Poblar selector Tipo Documento
+    const tipoSelect = document.getElementById('select-gasto-tipodoc');
+    if (tipoSelect) {
+      if (isGrifo) {
+        tipoSelect.innerHTML = '<option value="FA">FA</option><option value="VALE">VALE</option>';
+      } else {
+        tipoSelect.innerHTML = '<option value="FA">FA</option><option value="BV">BV</option><option value="TK">TK</option>';
+      }
+    }
+
+    // Cargar valores iniciales o existentes
+    const g = existingGasto || {};
+    this.setGastoModalidad(g.modalidad || 'CONTADO');
+
+    if (tipoSelect) {
+      tipoSelect.value = g.tipoDoc || 'FA';
+      this.onGastoTipoDocChange(tipoSelect.value, true);
+    }
+
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+    setVal('input-gasto-serie', g.serie || '');
+    setVal('input-gasto-numdoc', g.numDoc && g.numDoc !== '000000' ? g.numDoc : '');
+    setVal('input-gasto-monto', g.monto && Number(g.monto) > 0 ? g.monto : '');
+    setVal('input-gasto-galones', g.galones && Number(g.galones) > 0 ? g.galones : '');
+    setVal('input-gasto-costogalon', g.costoGalon && Number(g.costoGalon) > 0 ? g.costoGalon : '0');
+    setVal('input-gasto-monto-grifo', g.monto && Number(g.monto) > 0 ? g.monto : '0');
+    setVal('input-gasto-km', g.km || '');
+    this.onGastoKmInput(document.getElementById('input-gasto-km'));
+    setVal('input-gasto-obs', g.obs || '');
+
+    if (g.ruc && g.proveedor) {
+      this.state.gastoProveedorSelected = { ruc: g.ruc, name: g.proveedor, isGas: /GAZEL|EVA|GNV|GNL/i.test(g.proveedor) };
+    } else {
+      this.state.gastoProveedorSelected = null;
+    }
+    this.syncGastoProveedorUI();
+
+    if (g.fotoUrl) {
+      this.applyGastoFoto(g.fotoUrl);
+    } else {
+      this.removeGastoFoto();
+    }
+
+    // Reset ticket visor
+    document.getElementById('grifo-practice-ticket')?.classList.add('hidden');
+    this.showScreen('GASTO-FORM');
+  },
+
+  backFromGastoForm() {
+    soundFx.tap();
+    if (this.state.editingGastoId) {
+      this.openListaGastos(this.state.currentGastoCategory, 'GASTOS-MENU');
+    } else {
+      this.showScreen('GASTOS-MENU');
+    }
+  },
+
+  toggleGastoModalidad() {
+    soundFx.tap();
+    const next = this.state.gastoModalidad === 'CONTADO' ? 'CRÉDITO' : 'CONTADO';
+    this.setGastoModalidad(next);
+  },
+
+  setGastoModalidad(mod) {
+    this.state.gastoModalidad = mod;
+    const sw = document.getElementById('btn-gasto-modalidad-toggle');
+    const lbl = document.getElementById('lbl-gasto-modalidad');
+    if (sw) sw.classList.toggle('is-credito', mod === 'CRÉDITO');
+    if (lbl) lbl.innerText = mod;
+  },
+
+  onGastoTipoDocChange(tipoDoc, skipModalidadAuto = false) {
+    const wrapSerie = document.getElementById('wrap-gasto-serie');
+    const wrapNum = document.getElementById('wrap-gasto-numdoc');
+    const isVale = tipoDoc === 'VALE';
+
+    if (wrapSerie) wrapSerie.classList.toggle('hidden', isVale);
+    if (wrapNum) {
+      wrapNum.classList.toggle('col-span-8', !isVale);
+      wrapNum.classList.toggle('col-span-12', isVale);
+    }
+    if (isVale) {
+      const sEl = document.getElementById('input-gasto-serie');
+      if (sEl) sEl.value = '';
+    }
+    if (!skipModalidadAuto && this.state.currentGastoCategory === 'GRIFO') {
+      this.setGastoModalidad(isVale ? 'CRÉDITO' : 'CONTADO');
+    }
+  },
+
+  onGastoKmInput(el) {
+    if (!el) return;
+    el.value = el.value.replace(/\D/g, '').slice(0, 7);
+    const cnt = document.getElementById('lbl-gasto-km-count');
+    if (cnt) cnt.innerText = `${el.value.length}/7`;
+  },
+
+  recalcGrifoCostoGalon() {
+    const gal = parseFloat(document.getElementById('input-gasto-galones')?.value || '0');
+    const monto = parseFloat(document.getElementById('input-gasto-monto-grifo')?.value || '0');
+    const cgEl = document.getElementById('input-gasto-costogalon');
+    if (cgEl && gal > 0 && monto > 0) {
+      cgEl.value = (monto / gal).toFixed(2);
+    }
+  },
+
+  openProveedorModal(filterMode = null) {
+    soundFx.tap();
+    this.state.proveedorModalFilter = filterMode || (this.state.currentGastoCategory === 'PEAJE' ? 'PEAJE' : null);
+    const qEl = document.getElementById('input-proveedor-search-query');
+    if (qEl) qEl.value = '';
+    this.renderProveedorList('');
+    document.getElementById('modal-proveedor-search')?.classList.remove('hidden');
+    setTimeout(() => qEl?.focus(), 80);
+  },
+
+  renderProveedorList(query = '') {
+    const container = document.getElementById('proveedor-search-list');
+    if (!container) return;
+    const q = (query || '').trim().toLowerCase();
+    const filterTipo = this.state.proveedorModalFilter;
+
+    let items = PROVEEDORES_CATALOG.slice();
+    if (!q && filterTipo) {
+      const preferred = items.filter(p => p.tipo === filterTipo);
+      const rest = items.filter(p => p.tipo !== filterTipo);
+      items = [...preferred, ...rest];
+    }
+    if (q) {
+      items = items.filter(p => p.ruc.includes(q) || p.name.toLowerCase().includes(q));
+    }
+
+    if (!items.length) {
+      container.innerHTML = '<div class="py-6 text-center text-slate-400 text-xs">No se encontraron proveedores</div>';
+      return;
+    }
+
+    container.innerHTML = items.map(p => `
+      <button type="button" onclick="app.selectProveedor('${p.ruc}')" class="w-full text-left py-2.5 px-2 hover:bg-blue-50 transition flex flex-col">
+        <span class="text-[11px] font-bold text-slate-800">${p.ruc} - ${p.name}</span>
+      </button>
+    `).join('');
+  },
+
+  selectProveedor(ruc) {
+    soundFx.tap();
+    const prov = PROVEEDORES_CATALOG.find(p => p.ruc === ruc) || null;
+    this.state.gastoProveedorSelected = prov;
+    this.syncGastoProveedorUI();
+    document.getElementById('modal-proveedor-search')?.classList.add('hidden');
+  },
+
+  syncGastoProveedorUI() {
+    const prov = this.state.gastoProveedorSelected;
+    const lblStd = document.getElementById('lbl-gasto-proveedor');
+    const rucGrifo = document.getElementById('input-gasto-ruc-readonly');
+    const lblGrifo = document.getElementById('lbl-gasto-grifo-prov');
+
+    if (prov) {
+      if (lblStd) lblStd.innerText = `${prov.ruc} - ${prov.name}`;
+      if (rucGrifo) rucGrifo.value = prov.ruc;
+      if (lblGrifo) lblGrifo.innerText = `${prov.ruc} ×`;
+    } else {
+      if (lblStd) lblStd.innerText = 'Seleccione';
+      if (rucGrifo) rucGrifo.value = '';
+      if (lblGrifo) lblGrifo.innerText = 'Seleccione';
+    }
+  },
+
+  toggleGrifoPracticeTicket() {
+    soundFx.tap();
+    const box = document.getElementById('grifo-practice-ticket');
+    const chev = document.getElementById('icon-grifo-ticket-chevron');
+    if (!box) return;
+    const willOpen = box.classList.contains('hidden');
+    box.classList.toggle('hidden');
+    if (chev) chev.className = willOpen ? 'fa-solid fa-chevron-up text-[10px]' : 'fa-solid fa-chevron-down text-[10px]';
+    if (willOpen) {
+      this.state.grifoTicketUsed = true;
+      this.setGrifoPracticeMode(this.state.grifoPracticeMode || 'DIESEL');
+    }
+  },
+
+  setGrifoPracticeMode(mode) {
+    soundFx.tap();
+    this.state.grifoPracticeMode = mode;
+    this.state.grifoTicketUsed = true;
+    const tabD = document.getElementById('tab-ticket-diesel');
+    const tabG = document.getElementById('tab-ticket-gnv');
+    const contD = document.getElementById('ticket-content-diesel');
+    const contG = document.getElementById('ticket-content-gnv');
+    const hintD = document.getElementById('ticket-hint-diesel');
+    const hintG = document.getElementById('ticket-hint-gnv');
+
+    if (mode === 'GNV') {
+      tabG.className = 'flex-1 py-1.5 rounded text-[10px] font-bold bg-app-header text-white';
+      tabD.className = 'flex-1 py-1.5 rounded text-[10px] font-bold bg-white text-slate-700 border border-slate-300';
+      contD?.classList.add('hidden');
+      contG?.classList.remove('hidden');
+    } else {
+      tabD.className = 'flex-1 py-1.5 rounded text-[10px] font-bold bg-app-header text-white';
+      tabG.className = 'flex-1 py-1.5 rounded text-[10px] font-bold bg-white text-slate-700 border border-slate-300';
+      contG?.classList.add('hidden');
+      contD?.classList.remove('hidden');
+    }
+    if (hintD) hintD.classList.toggle('hidden', !this.state.modoGuiado);
+    if (hintG) hintG.classList.toggle('hidden', !this.state.modoGuiado);
+  },
+
+  openArchivoOrigenModal(target = 'GASTO') {
+    soundFx.tap();
+    this.state.photoTarget = target;
+    document.getElementById('modal-archivo-origen')?.classList.remove('hidden');
+  },
+
+  chooseArchivoOrigen(source) {
+    soundFx.tap();
+    document.getElementById('modal-archivo-origen')?.classList.add('hidden');
+    if (source === 'CAMARA') {
+      this.openModalFoto(this.state.photoTarget || 'GASTO');
+    } else {
+      document.getElementById('modal-galeria-picker')?.classList.remove('hidden');
+    }
+  },
+
+  onGalleryFileSelected(event) {
+    const file = event?.target?.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const dataUrl = e.target?.result;
+      document.getElementById('modal-galeria-picker')?.classList.add('hidden');
+      if (this.state.photoTarget === 'DEMORA') {
+        this.applyDemoraFoto(dataUrl);
+      } else {
+        this.applyGastoFoto(dataUrl);
+      }
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  },
+
+  pickSampleReceipt(kind) {
+    soundFx.tap();
+    const url = this.buildSampleReceiptDataUrl(kind);
+    document.getElementById('modal-galeria-picker')?.classList.add('hidden');
+    if (this.state.photoTarget === 'DEMORA') {
+      this.applyDemoraFoto(url);
+    } else {
+      this.applyGastoFoto(url);
+    }
+  },
+
+  buildSampleReceiptDataUrl(kind = 'PEAJE') {
+    const isGrifo = kind === 'GRIFO';
+    const title = isGrifo ? 'NOTA DE DESPACHO GRIFO' : 'COMPROBANTE ELECTRONICO';
+    const line1 = isGrifo ? 'PRODUCTO: COMBUSTIBLE' : 'CONCESIONARIA VIAL PERU';
+    const line2 = isGrifo ? 'VALE / FA ELECTRONICA' : 'SERIE F123 - N° 54876';
+    const line3 = isGrifo ? 'TOTAL: S/ 1,954.12' : 'IMPORTE: S/ 45.00';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="400" viewBox="0 0 320 400">
+      <rect width="320" height="400" fill="#e2e8f0"/>
+      <rect x="28" y="24" width="264" height="352" rx="6" fill="#fefce8" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="160" y="66" text-anchor="middle" font-family="monospace" font-size="14" font-weight="bold" fill="#0f172a">SHALOM EMPRESARIAL</text>
+      <text x="160" y="88" text-anchor="middle" font-family="monospace" font-size="11" fill="#334155">${title}</text>
+      <line x1="46" y1="104" x2="274" y2="104" stroke="#94a3b8" stroke-dasharray="4 4"/>
+      <text x="48" y="138" font-family="monospace" font-size="11" fill="#1e293b">${line1}</text>
+      <text x="48" y="166" font-family="monospace" font-size="11" fill="#1e293b">${line2}</text>
+      <text x="48" y="210" font-family="monospace" font-size="14" font-weight="bold" fill="#1d4ed8">${line3}</text>
+      <line x1="46" y1="242" x2="274" y2="242" stroke="#94a3b8" stroke-dasharray="4 4"/>
+      <text x="160" y="285" text-anchor="middle" font-family="monospace" font-size="10" fill="#64748b">COMPROBANTE LEGIBLE OK</text>
+    </svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  },
+
+  applyGastoFoto(url) {
+    this.state.gastoFotoUrl = url;
+    const box = document.getElementById('box-gasto-foto-preview');
+    const img = document.getElementById('img-gasto-foto-thumb');
+    if (img) img.src = url;
+    box?.classList.remove('hidden');
+  },
+
+  removeGastoFoto() {
+    this.state.gastoFotoUrl = null;
+    const box = document.getElementById('box-gasto-foto-preview');
+    const img = document.getElementById('img-gasto-foto-thumb');
+    if (img) img.src = '';
+    box?.classList.add('hidden');
+  },
+
+  applyDemoraFoto(url) {
+    this.state.demoraFotoUrl = url;
+    const box = document.getElementById('box-demora-foto-preview');
+    const img = document.getElementById('img-demora-foto-thumb');
+    if (img) img.src = url;
+    box?.classList.remove('hidden');
+  },
+
+  removeDemoraFoto() {
+    this.state.demoraFotoUrl = null;
+    const box = document.getElementById('box-demora-foto-preview');
+    const img = document.getElementById('img-demora-foto-thumb');
+    if (img) img.src = '';
+    box?.classList.add('hidden');
+  },
+
+  clearCurrentGastoForm() {
+    soundFx.tap();
+    ['input-gasto-serie', 'input-gasto-numdoc', 'input-gasto-monto', 'input-gasto-galones', 'input-gasto-km', 'input-gasto-obs'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const cg = document.getElementById('input-gasto-costogalon');
+    if (cg) cg.value = '0';
+    const mg = document.getElementById('input-gasto-monto-grifo');
+    if (mg) mg.value = '0';
+    this.onGastoKmInput(document.getElementById('input-gasto-km'));
+    this.state.gastoProveedorSelected = null;
+    this.syncGastoProveedorUI();
+    this.removeGastoFoto();
+  },
+
+  scanQrGastoDemo() {
+    soundFx.tap();
+    try {
+      const a = new Audio('assets/sounds/qr_beep_pitido_fuerte.wav');
+      a.volume = 0.35;
+      if (soundFx.enabled) a.play().catch(() => {});
+    } catch (e) {}
+
+    const cat = this.state.currentGastoCategory;
+    if (cat === 'GRIFO') {
+      const nd = document.getElementById('input-gasto-numdoc');
+      const s = document.getElementById('input-gasto-serie');
+      if (document.getElementById('select-gasto-tipodoc')?.value === 'FA' && s && !s.value) s.value = 'F001';
+      if (nd && !nd.value) nd.value = '938';
+    } else {
+      const s = document.getElementById('input-gasto-serie');
+      const nd = document.getElementById('input-gasto-numdoc');
+      if (s && !s.value) s.value = 'F123';
+      if (nd && !nd.value) nd.value = '54876';
+    }
+  },
+
+  submitGastoForm() {
+    soundFx.tap();
+    const cat = this.state.currentGastoCategory;
+    const isCombustible = cat === 'GRIFO' || cat === 'UREA';
+    const montoVal = isCombustible
+      ? parseFloat(document.getElementById('input-gasto-monto-grifo')?.value || '0')
+      : parseFloat(document.getElementById('input-gasto-monto')?.value || '0');
+    const formatted = isNaN(montoVal) ? '0.00' : montoVal.toFixed(2);
+
+    const isEdit = Boolean(this.state.editingGastoId);
+    const titleEl = document.getElementById('modal-confirm-gasto-title');
+    const msgEl = document.getElementById('modal-confirm-gasto-msg');
+    if (titleEl) titleEl.innerText = isEdit ? 'Actualizar Gasto' : 'Registrar Gasto';
+    if (msgEl) {
+      msgEl.innerText = isEdit
+        ? `¿Está seguro de querer actualizar el gasto de S/. ${formatted}?`
+        : `¿Está seguro de querer registrar el gasto de S/. ${formatted}?`;
+    }
+    document.getElementById('modal-confirm-gasto')?.classList.remove('hidden');
+  },
+
+  confirmSubmitGasto() {
+    document.getElementById('modal-confirm-gasto')?.classList.add('hidden');
+    const r = this.state.routes[this.state.activeRouteKey];
+    const cat = this.state.currentGastoCategory;
+    const isEdit = Boolean(this.state.editingGastoId);
+    const isViaticos = cat === 'VIATICOS' || cat === 'GASTO CONDUCTOR';
+    const isGrifo = cat === 'GRIFO';
+    const isCombustible = isGrifo || cat === 'UREA';
+
+    const tipoDoc = isViaticos ? '' : (document.getElementById('select-gasto-tipodoc')?.value || 'FA');
+    const serie = isViaticos || tipoDoc === 'VALE' ? '' : (document.getElementById('input-gasto-serie')?.value || '').trim().toUpperCase();
+    const numDoc = isViaticos ? '000000' : (document.getElementById('input-gasto-numdoc')?.value || '').trim();
+    const monto = isCombustible
+      ? parseFloat(document.getElementById('input-gasto-monto-grifo')?.value || '0')
+      : parseFloat(document.getElementById('input-gasto-monto')?.value || '0');
+    const galones = isCombustible ? parseFloat(document.getElementById('input-gasto-galones')?.value || '0') : 0;
+    const costoGalon = isCombustible ? parseFloat(document.getElementById('input-gasto-costogalon')?.value || '0') : 0;
+    const km = isGrifo ? (document.getElementById('input-gasto-km')?.value || '').trim() : '';
+    const obs = (document.getElementById('input-gasto-obs')?.value || '').trim();
+    const prov = this.state.gastoProveedorSelected;
+
+    // Validaciones silenciosas para evaluación en Google Sheets
+    if (r.status === 'PENDIENTE') {
+      this.recordError(
+        'ERR_GASTO_SIN_RUTA_INICIADA',
+        `Registró gasto de ${cat} sin haber grabado Inicio de Ruta`,
+        `El conductor registró un gasto (${cat}) cuando la ruta ${this.state.activeRouteKey} aún estaba PENDIENTE.`,
+        'GRAVE',
+        `GASTO_${cat}`
+      );
+    }
+
+    if (!this.state.gastoFotoUrl) {
+      this.recordError(
+        'ERR_GASTO_SIN_FOTO',
+        `Registró gasto de ${cat} sin adjuntar foto del comprobante`,
+        `Faltó adjuntar la fotografía legible del comprobante para el gasto de ${cat} por S/. ${(monto || 0).toFixed(2)}.`,
+        'CRITICO',
+        `GASTO_${cat}`
+      );
+    }
+
+    if (!isViaticos) {
+      if ((tipoDoc !== 'VALE' && !serie) || !numDoc || !prov || !(monto > 0)) {
+        this.recordError(
+          isGrifo ? 'ERR_GRIFO_DATOS_INCOMPLETOS' : 'ERR_GASTO_DATOS_INCOMPLETOS',
+          `Datos incompletos en comprobante de ${cat}`,
+          `Faltaron campos obligatorios en ${cat} (serie="${serie}", doc="${numDoc}", prov="${prov?.ruc || ''}", monto=${monto || 0}).`,
+          'MEDIO',
+          `GASTO_${cat}`
+        );
+      }
+    } else if (!(monto > 0)) {
+      this.recordError(
+        'ERR_VIATICO_MONTO_INVALIDO',
+        'Registró Viático sin monto válido',
+        `Ingresó monto "${monto || 0}" en el formulario de Viáticos.`,
+        'MEDIO',
+        'GASTO_VIATICOS'
+      );
+    }
+
+    if (isGrifo) {
+      if (!(galones > 0) || !km) {
+        this.recordError(
+          'ERR_GRIFO_GALONES_O_KM_VACIO',
+          'Faltó ingresar Galones o Kilometraje en Grifo',
+          `En abastecimiento de Grifo registró galones=${galones || 0} y km="${km}".`,
+          'MEDIO',
+          'GASTO_GRIFO'
+        );
+      }
+      // Validación crítica del Módulo 3: Conversión GNV / GNL (m³ / 3.785)
+      const isGnvPractice = (this.state.grifoTicketUsed && this.state.grifoPracticeMode === 'GNV') || Boolean(prov && prov.isGas);
+      if (isGnvPractice && galones >= 570 && galones <= 580) {
+        this.recordError(
+          'ERR_GNV_METROS_CUBICOS_SIN_CONVERTIR',
+          'Ingresó metros cúbicos (m³) sin dividir entre 3.785 en GNV/GNL',
+          `En abastecimiento GNV/GNL ingresó ${galones} directo en GALONES en lugar de convertir m³ ÷ 3.785 (ej. 575 ÷ 3.785 = 151.92).`,
+          'CRITICO',
+          'GASTO_GRIFO'
+        );
+      }
+    }
+
+    const recordData = {
+      id: isEdit ? this.state.editingGastoId : `g_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      categoria: cat,
+      modalidad: this.state.gastoModalidad || 'CONTADO',
+      tipoDoc: tipoDoc,
+      serie: serie,
+      numDoc: numDoc || '000000',
+      ruc: prov ? prov.ruc : '',
+      proveedor: prov ? prov.name : '',
+      galones: isNaN(galones) ? 0 : galones,
+      costoGalon: isNaN(costoGalon) ? 0 : costoGalon,
+      monto: isNaN(monto) ? 0 : Number(monto.toFixed(2)),
+      km: km,
+      obs: obs,
+      fotoUrl: this.state.gastoFotoUrl,
+      estado: 'APROBADO',
+      fecha: this.getNowDateStr(),
+      hora: this.getNowTimeStr(true)
+    };
+
+    if (!r.gastos) r.gastos = [];
+    if (isEdit) {
+      const idx = r.gastos.findIndex(item => item.id === this.state.editingGastoId);
+      if (idx >= 0) {
+        r.gastos[idx] = { ...r.gastos[idx], ...recordData };
+      } else {
+        r.gastos.unshift(recordData);
+      }
+    } else {
+      r.gastos.unshift(recordData);
+    }
+
+    this.syncRouteGalonesUI(this.state.activeRouteKey);
+
+    const msg = isEdit
+      ? 'El gasto ha sido actualizado.'
+      : 'El gasto ha sido registrado y monto final actualizado';
+    this.openExitoModal(msg, () => {
+      this.openListaGastos(isGrifo ? 'GRIFO' : null, 'GASTOS-MENU');
+    });
+  },
+
+  syncRouteGalonesUI(routeKey) {
+    const r = this.state.routes[routeKey];
+    if (!r) return;
+    const totalGal = (r.gastos || [])
+      .filter(g => g.categoria === 'GRIFO' && Number(g.galones) > 0)
+      .reduce((acc, g) => acc + Number(g.galones), 0);
+    const lbl = document.getElementById(`lbl-p02-${routeKey.toLowerCase()}-galones`);
+    if (lbl) lbl.innerText = totalGal > 0 ? Number(totalGal.toFixed(2)) : '0';
+  },
+
+  openListaGastos(filterCategory = null, returnTo = 'GASTOS-MENU') {
+    this.state.listaGastosFilter = filterCategory;
+    this.state.listaGastosReturnScreen = returnTo;
+    const r = this.state.routes[this.state.activeRouteKey];
+    const subEl = document.getElementById('lista-gastos-subtitle');
+    if (subEl) {
+      subEl.innerText = filterCategory ? filterCategory : (this.state.driverDni || '99999999');
+    }
+
+    const items = (r.gastos || []).filter(g => !filterCategory || g.categoria === filterCategory);
+
+    // Regla Módulo 3: Si entra a GRIFO sin haber registrado Demora por abastecimiento grifo primero
+    if (filterCategory === 'GRIFO' && items.length === 0 && !r.grifoSinDemoraLogged) {
+      r.grifoSinDemoraLogged = true;
+      this.recordError(
+        'ERR_GRIFO_SIN_DEMORA_PREVIA',
+        'Ingresó a Gasto GRIFO sin registrar primero la Demora',
+        'Módulo 3: Intentó registrar gasto de GRIFO sin haber iniciado primero la demora "Demora por abastecimiento grifo".',
+        'GRAVE',
+        'GASTO_GRIFO'
+      );
+    }
+
+    this.renderListaGastos(items, filterCategory);
+    this.showScreen('LISTA-GASTOS');
+  },
+
+  backFromListaGastos() {
+    soundFx.tap();
+    this.showScreen(this.state.listaGastosReturnScreen || 'GASTOS-MENU');
+  },
+
+  renderListaGastos(items, filterCategory) {
+    const container = document.getElementById('lista-gastos-container');
+    if (!container) return;
+
+    if (!items.length) {
+      const hintHtml = filterCategory === 'GRIFO' && this.state.modoGuiado
+        ? `<div class="mt-3 bg-amber-50 border border-amber-300 rounded-xl p-3 text-left text-[11px] text-amber-900">
+             <b>Módulo 3:</b> Para habilitar el registro en <b>GRIFO</b>, primero debes ir al menú <b>⋮ → Demora</b> y registrar una demora con motivo <i>"Demora por abastecimiento grifo"</i>.
+           </div>`
+        : '';
+      container.innerHTML = `
+        <div class="bg-white rounded-xl border border-slate-200 p-6 text-center space-y-2 mt-4">
+          <i class="fa-regular fa-folder-open text-3xl text-slate-300"></i>
+          <div class="text-xs font-bold text-slate-600">Sin registros en ${filterCategory || 'gastos'}</div>
+          <p class="text-[11px] text-slate-400">Los comprobantes registrados en esta ruta aparecerán aquí.</p>
+          ${hintHtml}
+        </div>
+      `;
+      return;
+    }
+
+    const dni = this.state.driverDni || '99999999';
+    container.innerHTML = items.map(g => {
+      const docBadge = g.tipoDoc
+        ? `${g.tipoDoc} ${g.serie ? g.serie + ' ' : ''}- ${g.numDoc}`
+        : `- ${g.numDoc || '000000'}`;
+      const statusCls = g.estado === 'APROBADO' ? 'bg-[#43a047] text-white' : 'bg-slate-400 text-white';
+      const galInfo = g.categoria === 'GRIFO'
+        ? `<span class="text-[10px] text-slate-500 ml-2">Galones: <b>${g.galones || 0}</b></span>`
+        : '';
+      const thumbHtml = g.fotoUrl
+        ? `<img src="${g.fotoUrl}" alt="Comprobante" class="w-11 h-12 rounded border border-slate-200 object-cover shrink-0">`
+        : `<div class="w-9 h-9 rounded-full bg-slate-500 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-exclamation text-sm"></i></div>`;
+
+      const canSwipeEdit = g.categoria === 'GRIFO';
+      const innerCard = `
+        <div class="${canSwipeEdit ? 'swipe-body' : ''} bg-white p-3 flex items-center justify-between space-x-2">
+          <div class="space-y-1.5 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-[#5A7190] text-white text-[10px] font-bold">${docBadge}</span>
+              <span class="px-2 py-0.5 rounded bg-[#43a047] text-white text-[10px] font-bold">${g.categoria}</span>
+              <span class="px-2 py-0.5 rounded ${statusCls} text-[10px] font-bold">${g.estado}</span>
+            </div>
+            <div class="flex items-center space-x-2 text-xs text-slate-800">
+              <i class="fa-solid fa-wallet text-slate-800"></i>
+              <span class="font-bold">s/.${g.monto}</span>
+              <i class="fa-solid fa-user text-[#2196F3] text-[11px]"></i>
+              <span class="text-[11px] text-slate-600 font-mono">${dni}</span>
+              ${galInfo}
+            </div>
+            <div class="flex items-center space-x-3 text-[10px] text-slate-600">
+              <span><i class="fa-regular fa-calendar text-blue-600 mr-1"></i>Fecha: ${g.fecha}</span>
+              <span><i class="fa-regular fa-clock text-blue-600 mr-1"></i>Hora: ${g.hora}</span>
+            </div>
+          </div>
+          ${thumbHtml}
+        </div>
+      `;
+
+      if (!canSwipeEdit) {
+        return `<div class="rounded-lg shadow-sm border border-slate-200 overflow-hidden bg-white">${innerCard}</div>`;
+      }
+
+      return `
+        <div class="swipe-row gasto-row gasto-swipe rounded-lg shadow-sm border border-slate-200 bg-white">
+          <div class="swipe-btns">
+            <button type="button" onclick="app.openEditGasto('${g.id}')" class="bg-[#43a047] hover:bg-[#388e3c] text-white px-2 font-medium text-[11px] flex flex-col items-center justify-center space-y-1">
+              <i class="fa-solid fa-pencil text-sm"></i>
+              <span>Editar</span>
+            </button>
+          </div>
+          ${innerCard}
+        </div>
+      `;
+    }).join('');
+
+    this.initSwipeHandlers();
+  },
+
+  openEditGasto(gastoId) {
+    this.closeAllSwipes();
+    const r = this.state.routes[this.state.activeRouteKey];
+    const g = (r.gastos || []).find(item => item.id === gastoId);
+    if (!g) return;
+    this.openGastoForm(g.categoria, g);
+  },
+
+  // ================== MÓDULO 3: DEMORAS Y VÍNCULO CON GRIFO ==================
+  goToDemora() {
+    this.closeDropdown();
+    this.closeAllSwipes();
+    soundFx.tap();
+    const dniEl = document.getElementById('demora-header-dni');
+    if (dniEl) dniEl.innerText = this.state.driverDni || '99999999';
+
+    // Poblar terminales de salida y llegada
+    const r = this.state.routes[this.state.activeRouteKey];
+    const routeTerms = (r?.escalas || []).map(e => e.name);
+    const allTerms = Array.from(new Set([...TERMINALES_LIST, ...routeTerms]));
+
+    const selOrg = document.getElementById('select-demora-origen');
+    const selDst = document.getElementById('select-demora-destino');
+    if (selOrg) {
+      selOrg.innerHTML = '<option value="">Seleccione terminal de salida</option>' +
+        allTerms.map(t => `<option value="${t}">${t}</option>`).join('');
+    }
+    if (selDst) {
+      selDst.innerHTML = '<option value="">Seleccione terminal de llegada</option>' +
+        allTerms.map(t => `<option value="${t}">${t}</option>`).join('');
+    }
+
+    this.syncDemoraCardsUI();
+    this.showScreen('DEMORA');
+  },
+
+  backFromDemora() {
+    soundFx.tap();
+    this.setupP04();
+    this.showScreen('P04');
+  },
+
+  onDemoraTipoChange(val) {
+    this.updateGuiaPaso();
+  },
+
+  syncDemoraCardsUI() {
+    const r = this.state.routes[this.state.activeRouteKey];
+    const active = (r.demoras || []).find(d => d.id === this.state.activeDemoraId);
+    const inFecha = document.getElementById('demora-inicio-fecha');
+    const inHora = document.getElementById('demora-inicio-hora');
+    const iconIn = document.getElementById('icon-demora-inicio');
+
+    if (active) {
+      inFecha?.classList.remove('live-date-label');
+      inHora?.classList.remove('live-time-label');
+      if (inFecha) inFecha.innerText = active.inicioFecha;
+      if (inHora) inHora.innerText = active.inicioHora;
+      if (iconIn) iconIn.className = 'fa-solid fa-check';
+    } else {
+      inFecha?.classList.add('live-date-label');
+      inHora?.classList.add('live-time-label');
+      if (inFecha) inFecha.innerText = this.getNowDateStr();
+      if (inHora) inHora.innerText = this.getNowTimeStr(true);
+      if (iconIn) iconIn.className = 'fa-solid fa-pencil';
+    }
+  },
+
+  submitInicioDemora() {
+    soundFx.tap();
+    if (this.state.activeDemoraId) {
+      this.showAndroidAlert('Alerta', 'Ya tienes una demora en curso. Presiona FIN para cerrarla.', false);
+      return;
+    }
+    const r = this.state.routes[this.state.activeRouteKey];
+    const tipo = document.getElementById('select-demora-tipo')?.value || '';
+    const motivo = document.getElementById('select-demora-motivo')?.value || '';
+    const origen = document.getElementById('select-demora-origen')?.value || '';
+    const destino = document.getElementById('select-demora-destino')?.value || '';
+    const obs = (document.getElementById('input-demora-obs')?.value || '').trim();
+
+    if (!tipo || !motivo || !origen || !destino || !obs) {
+      this.recordError(
+        'ERR_DEMORA_CAMPOS_INCOMPLETOS',
+        'Intentó iniciar Demora con campos vacíos',
+        `Faltaron datos al iniciar demora (tipo="${tipo}", motivo="${motivo}", origen="${origen}", destino="${destino}", obs="${obs}").`,
+        'MEDIO',
+        'DEMORA'
+      );
+      this.showAndroidAlert('Alerta', 'Complete tipo, motivo, terminales y observaciones para iniciar la demora.', false);
+      return;
+    }
+
+    const demora = {
+      id: `dem_${Date.now()}`,
+      tipo,
+      motivo,
+      origen,
+      destino,
+      obs,
+      fotoUrl: this.state.demoraFotoUrl,
+      inicioFecha: this.getNowDateStr(),
+      inicioHora: this.getNowTimeStr(true),
+      finFecha: null,
+      finHora: null
+    };
+
+    if (!r.demoras) r.demoras = [];
+    r.demoras.unshift(demora);
+    this.state.activeDemoraId = demora.id;
+
+    // Regla clave del Video 3: Demora por abastecimiento grifo crea automáticamente el apartado PENDIENTE en GRIFO
+    if (motivo === 'Demora por abastecimiento grifo') {
+      if (!r.gastos) r.gastos = [];
+      r.gastos.unshift({
+        id: `grifo_${Date.now()}`,
+        categoria: 'GRIFO',
+        modalidad: 'CONTADO',
+        tipoDoc: 'FA',
+        serie: '',
+        numDoc: '000000',
+        ruc: '',
+        proveedor: '',
+        galones: 0,
+        costoGalon: 0,
+        monto: 0,
+        km: '',
+        obs: '',
+        fotoUrl: null,
+        estado: 'PENDIENTE',
+        fecha: demora.inicioFecha,
+        hora: demora.inicioHora,
+        demoraId: demora.id
+      });
+    }
+
+    this.syncDemoraCardsUI();
+    this.updateGuiaPaso();
+    this.showAndroidAlert('Alerta', 'Inicio de demora registrada con éxito', false);
+  },
+
+  promptFinDemora() {
+    soundFx.tap();
+    if (!this.state.activeDemoraId) {
+      this.recordError(
+        'ERR_FIN_DEMORA_SIN_INICIO',
+        'Intentó marcar FIN de demora sin haber iniciado una demora',
+        'El conductor presionó FIN en Registro de demora antes de registrar el INICIO.',
+        'MEDIO',
+        'DEMORA'
+      );
+      this.showAndroidAlert('Alerta', 'Primero debes registrar el INICIO de la demora.', false);
+      return;
+    }
+
+    this.showAndroidAlert('Alerta', '¿Está seguro de querer registrar fin de demora?', true, () => {
+      this.confirmFinDemora();
+    });
+  },
+
+  confirmFinDemora() {
+    const r = this.state.routes[this.state.activeRouteKey];
+    const dem = (r.demoras || []).find(d => d.id === this.state.activeDemoraId);
+    if (dem) {
+      dem.finFecha = this.getNowDateStr();
+      dem.finHora = this.getNowTimeStr(true);
+    }
+    this.state.activeDemoraId = null;
+    this.removeDemoraFoto();
+
+    // Limpiar selects y observaciones para una nueva demora
+    ['select-demora-tipo', 'select-demora-motivo', 'select-demora-origen', 'select-demora-destino', 'input-demora-obs'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+
+    this.syncDemoraCardsUI();
+    this.updateGuiaPaso();
+    this.showAndroidAlert('Alerta', 'Fin de demora registrada con éxito', false);
+  },
+
+  openListaDemoras() {
+    soundFx.tap();
+    const r = this.state.routes[this.state.activeRouteKey];
+    const sub = document.getElementById('lista-demoras-subtitle');
+    if (sub) sub.innerText = this.state.driverDni || '99999999';
+    const cont = document.getElementById('lista-demoras-container');
+    if (cont) {
+      const items = r.demoras || [];
+      if (!items.length) {
+        cont.innerHTML = `
+          <div class="bg-white rounded-xl border border-slate-200 p-6 text-center space-y-2 mt-4">
+            <i class="fa-regular fa-clock text-3xl text-slate-300"></i>
+            <div class="text-xs font-bold text-slate-600">Sin demoras registradas</div>
+          </div>`;
+      } else {
+        cont.innerHTML = items.map(d => `
+          <div class="bg-white rounded-lg border border-slate-200 p-3 space-y-1.5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-[#5A7190] text-white text-[10px] font-bold">${d.tipo}</span>
+              <span class="px-2 py-0.5 rounded ${d.finHora ? 'bg-[#43a047]' : 'bg-app-ambar'} text-white text-[10px] font-bold">
+                ${d.finHora ? 'COMPLETADO' : 'EN CURSO'}
+              </span>
+            </div>
+            <div class="text-xs font-bold text-slate-800">${d.motivo}</div>
+            <div class="text-[10px] text-slate-600">${d.origen} → ${d.destino}</div>
+            <div class="flex items-center space-x-3 text-[10px] text-slate-500 font-mono">
+              <span>Inicio: ${d.inicioHora}</span>
+              <span>Fin: ${d.finHora || '--:--:--'}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+    this.showScreen('LISTA-DEMORAS');
+  },
+
+  showAndroidAlert(title, message, showCancel = false, onOk = null) {
+    const tEl = document.getElementById('modal-android-alert-title');
+    const mEl = document.getElementById('modal-android-alert-msg');
+    const cBtn = document.getElementById('btn-android-alert-cancel');
+    if (tEl) tEl.innerText = title || 'Alerta';
+    if (mEl) mEl.innerText = message || '';
+    if (cBtn) cBtn.classList.toggle('hidden', !showCancel);
+    this.state.androidAlertCallback = onOk;
+    document.getElementById('modal-android-alert')?.classList.remove('hidden');
+  },
+
+  closeAndroidAlert(confirmed) {
+    soundFx.tap();
+    document.getElementById('modal-android-alert')?.classList.add('hidden');
+    const cb = this.state.androidAlertCallback;
+    this.state.androidAlertCallback = null;
+    if (confirmed && typeof cb === 'function') {
+      cb();
+    }
   },
 
   openExitoModal(msg, callback) {

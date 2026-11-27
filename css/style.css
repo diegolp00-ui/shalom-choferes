@@ -239,10 +239,76 @@ html, body {
 }
 
 .swipe-row.open-programacion .swipe-btns,
-.swipe-row.open-escalas .swipe-btns {
+.swipe-row.open-escalas .swipe-btns,
+.swipe-row.open-gastos .swipe-btns {
   transform: translate3d(0, 0, 0) !important;
   z-index: 10 !important;
   pointer-events: auto !important;
+}
+
+/* Swipe multi-botón para rutas EN PROCESO (INGRESAR, GASTOS, RELEVOS) y Escalas (INGRESAR, INCIDENCIAS, OMITIR/CANCELAR) */
+.swipe-row.multi-3 .swipe-btns,
+.swipe-row.escala-multi-3 .swipe-btns {
+  width: 216px;
+}
+.swipe-row.multi-3 .swipe-btns button,
+.swipe-row.escala-multi-3 .swipe-btns button {
+  width: 72px;
+}
+.swipe-row.multi-3.open-programacion .swipe-body,
+.swipe-row.escala-multi-3.open-escalas .swipe-body {
+  transform: translate3d(-216px, 0, 0) !important;
+}
+
+.swipe-row.escala-multi-2 .swipe-btns {
+  width: 144px;
+}
+.swipe-row.escala-multi-2 .swipe-btns button {
+  width: 72px;
+}
+.swipe-row.escala-multi-2.open-escalas .swipe-body {
+  transform: translate3d(-144px, 0, 0) !important;
+}
+
+.swipe-row.gasto-swipe .swipe-btns {
+  width: 88px;
+}
+.swipe-row.gasto-swipe .swipe-btns button {
+  width: 88px;
+}
+.swipe-row.gasto-swipe.open-gastos .swipe-body {
+  transform: translate3d(-88px, 0, 0) !important;
+}
+
+/* Switch estilo Material Shalom (CONTADO / CRÉDITO) */
+.shalom-switch {
+  width: 44px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  border: 1px solid #cbd5e1;
+  position: relative;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.shalom-switch-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #335DA5;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.shalom-switch.is-credito {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+.shalom-switch.is-credito .shalom-switch-thumb {
+  transform: translateX(20px);
 }
 
 /* Inputs estilo Shalom */
@@ -351,3 +417,4 @@ html, body {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
