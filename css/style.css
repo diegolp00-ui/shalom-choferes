@@ -280,6 +280,16 @@ html, body {
   transform: translate3d(-88px, 0, 0) !important;
 }
 
+.swipe-row.gasto-swipe-2 .swipe-btns {
+  width: 152px;
+}
+.swipe-row.gasto-swipe-2 .swipe-btns button {
+  width: 76px;
+}
+.swipe-row.gasto-swipe-2.open-gastos .swipe-body {
+  transform: translate3d(-152px, 0, 0) !important;
+}
+
 /* Switch estilo Material Shalom (CONTADO / CRÉDITO) */
 .shalom-switch {
   width: 44px;

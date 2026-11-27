@@ -810,11 +810,26 @@ const PROVEEDORES_CATALOG = [
   { ruc: '20504743307', name: 'GAZEL PERU S.A.C. (GNV / GNL)', tipo: 'GRIFO', isGas: true },
   { ruc: '20516724749', name: 'EVA ENERGY S.A.C. (GNL)', tipo: 'GRIFO', isGas: true },
   { ruc: '20600978251', name: 'ESTACION DE SERVICIOS SAN JOSE S.A.C.', tipo: 'GRIFO' },
-  // Otros servicios de ruta
+  // Otros servicios de ruta / Lavado / Mantenimiento (Módulo 4)
+  { ruc: '10445396783', name: 'AARON SULLITA Q', tipo: 'LAVADO' },
+  { ruc: '20601400231', name: 'ARKANO TRADING S.A.C.', tipo: 'LAVADO' },
+  { ruc: '20455483507', name: 'AUTOMOTRIZ PANCHITO E.I.R.L.', tipo: 'MANTENIMIENTO' },
   { ruc: '20602451120', name: 'AUTOPARTES LIMPIAR S.A.C.', tipo: 'OTROS' },
   { ruc: '20611837265', name: 'BALBOA MOTORS S.A.C.', tipo: 'OTROS' },
   { ruc: '20548123901', name: 'SERVICIOS GENERALES RUTA PERU S.A.C.', tipo: 'OTROS' }
 ];
+
+// Categorías de gasto que requieren registrar primero una Demora para habilitar su ítem PENDIENTE
+const DEMORA_LINKED_CATEGORIES = ['GRIFO', 'LAVADO', 'MANTENIMIENTO', 'PARCHADO', 'UREA', 'BALSA'];
+
+const DEMORA_MOTIVO_TO_CATEGORY = {
+  'Demora por abastecimiento grifo': 'GRIFO',
+  'Demora por Lavado': 'LAVADO',
+  'Fallas mecánicas': 'MANTENIMIENTO',
+  'Parchado de llantas': 'PARCHADO',
+  'Demora por abastecimiento úrea': 'UREA',
+  'Demora por balsa': 'BALSA'
+};
 
 const TERMINALES_LIST = [
   'HUACHIPA CO',
@@ -841,7 +856,7 @@ function getFreshRoutes(isDemo) {
       evidenciaAdjuntada: false,
       gastos: [],
       demoras: [],
-      grifoSinDemoraLogged: false,
+      gastoSinDemoraLogged: {},
       escalas: [
         { name: 'HUACHIPA CO', isOrigin: true, isDest: false, status: 'PENDIENTE', km: '', llegada: null, salida: null, precinto: '2', embarcados: 97, grt: 95, llegadaPrev: '--:--', salidaPrev: '12:50' },
         { name: 'MAGDALENA DEL MAR', isOrigin: false, isDest: false, status: 'PENDIENTE', km: '', llegada: null, salida: null, precinto: '', embarcados: 0, grt: 0, llegadaPrev: '13:00', salidaPrev: '13:10' },
@@ -860,7 +875,7 @@ function getFreshRoutes(isDemo) {
       evidenciaAdjuntada: false,
       gastos: [],
       demoras: [],
-      grifoSinDemoraLogged: false,
+      gastoSinDemoraLogged: {},
       escalas: [
         { name: 'AV. LA MARINA', isOrigin: true, isDest: false, status: 'PENDIENTE', km: '', llegada: null, salida: null, precinto: '', embarcados: 370, grt: 368, llegadaPrev: '--:--', salidaPrev: '15:00' },
         { name: 'HUACHIPA CO', isOrigin: false, isDest: true, status: 'PENDIENTE', km: '', llegada: null, salida: null, precinto: '', embarcados: 0, grt: 0, llegadaPrev: '15:30', salidaPrev: '--:--' }
@@ -919,7 +934,7 @@ const app = {
     if ('caches' in window) {
       caches.keys().then(keys => {
         keys.forEach(k => {
-          if (k !== 'shalom-choferes-v24') {
+          if (k !== 'shalom-choferes-v25') {
             caches.delete(k);
           }
         });
@@ -934,7 +949,7 @@ const app = {
           window.location.reload();
         }
       });
-      navigator.serviceWorker.register('./sw.js?v=24', { updateViaCache: 'none' }).then(reg => {
+      navigator.serviceWorker.register('./sw.js?v=25', { updateViaCache: 'none' }).then(reg => {
         reg.update();
       }).catch(err => {
         console.log('SW no registrado:', err);
@@ -1505,7 +1520,7 @@ const app = {
   setGuideModule(mod) {
     soundFx.tap();
     this.state.guideModule = mod;
-    ['M1', 'M2', 'M3'].forEach(m => {
+    ['M1', 'M2', 'M3', 'M4'].forEach(m => {
       const btn = document.getElementById(`btn-guide-${m.toLowerCase()}`);
       if (!btn) return;
       if (m === mod) {
@@ -1562,15 +1577,19 @@ const app = {
       msg = 'Ingresa tu DNI en Usuario y tu mismo DNI en Contraseña, luego pulsa INGRESAR.';
       document.getElementById('btn-login-submit')?.classList.add('highlight-step');
     } else if (isVisible('view-p01')) {
-      msg = 'Selecciona "Programación" para iniciar tu ruta y practicar los 3 módulos.';
+      msg = 'Selecciona "Programación" para iniciar tu ruta y practicar los 4 módulos.';
       document.getElementById('btn-to-programacion')?.classList.add('highlight-step');
     } else if (isVisible('view-p02')) {
       if (r.status === 'PENDIENTE') {
         msg = 'Desliza la tarjeta de RUTA IDA a la izquierda y pulsa INGRESAR.';
       } else if (r.status === 'PROCESO') {
-        msg = mod === 'M2'
-          ? 'M2: Desliza la tarjeta EN PROCESO y pulsa GASTOS (o INGRESAR -> menú ⋮ -> Gastos).'
-          : 'Continúa en la RUTA IDA: desliza a la izquierda y pulsa INGRESAR.';
+        if (mod === 'M2') {
+          msg = 'M2: Desliza la tarjeta EN PROCESO y pulsa GASTOS (o INGRESAR -> menú ⋮ -> Gastos).';
+        } else if (mod === 'M4') {
+          msg = 'M4: Desliza la tarjeta EN PROCESO y pulsa INGRESAR -> menú ⋮ -> Demora (Lavado/Mantenimiento/Parchado/Úrea/Balsa).';
+        } else {
+          msg = 'Continúa en la RUTA IDA: desliza a la izquierda y pulsa INGRESAR.';
+        }
       } else {
         msg = '¡Ruta IDA completada! Ahora desliza el RETORNO y pulsa INGRESAR.';
       }
@@ -1587,6 +1606,16 @@ const app = {
           msg = 'M3 (Paso 1): Pulsa ⋮ y elige "Demora" antes de registrar abastecimiento de grifo.';
         } else {
           msg = 'M3 (Paso 2): Ya registraste la demora. Ahora entra a ⋮ -> "Gastos" -> "GRIFO".';
+        }
+        document.getElementById('btn-p04-menu')?.classList.add('highlight-step');
+      } else if (mod === 'M4') {
+        const hasM4Pending = (r.gastos || []).some(g => ['LAVADO', 'MANTENIMIENTO', 'PARCHADO', 'UREA', 'BALSA'].includes(g.categoria) && Number(g.monto) === 0);
+        if (hasM4Pending) {
+          msg = 'M4 (Paso 2): Demora iniciada. Ahora entra a ⋮ -> "Gastos" -> elige tu categoría (LAVADO, MANTENIMIENTO, etc.).';
+        } else if (this.state.activeDemoraId) {
+          msg = 'M4 (Paso 3): Ya actualizaste el gasto. Ahora entra a ⋮ -> "Demora" y toca "FIN" para cerrarla.';
+        } else {
+          msg = 'M4 (Paso 1): Pulsa ⋮ y elige "Demora" (Lavado, Fallas mecánicas, Parchado, Úrea o Balsa) antes del gasto.';
         }
         document.getElementById('btn-p04-menu')?.classList.add('highlight-step');
       } else {
@@ -1638,34 +1667,55 @@ const app = {
           ? 'M3: Entra a "GRIFO" para editar el abastecimiento generado por tu demora.'
           : 'M3: Recuerda registrar primero la Demora por abastecimiento grifo antes de entrar a GRIFO.';
         document.getElementById('btn-gasto-cat-grifo')?.classList.add('highlight-step');
+      } else if (mod === 'M4') {
+        const hasM4 = (r.gastos || []).some(g => ['LAVADO', 'MANTENIMIENTO', 'PARCHADO', 'UREA', 'BALSA'].includes(g.categoria));
+        msg = hasM4
+          ? 'M4: Entra a LAVADO, MANTENIMIENTO, PARCHADO, UREA o BALSA para editar el registro generado por tu demora.'
+          : 'M4: Registra primero la Demora (Lavado, Fallas mecánicas, etc.) en ⋮ -> Demora antes de entrar a estas categorías.';
+        document.getElementById('btn-gasto-cat-lavado')?.classList.add('highlight-step');
       } else {
         msg = 'M2: Selecciona "PEAJE" o "VIATICOS" para registrar tu gasto y foto de comprobante.';
         document.getElementById('btn-gasto-cat-peaje')?.classList.add('highlight-step');
       }
     } else if (isVisible('view-gasto-form')) {
-      if (this.state.currentGastoCategory === 'GRIFO') {
+      const cat = this.state.currentGastoCategory;
+      if (cat === 'GRIFO') {
         msg = 'M3: Si es GNV/GNL, divide los m³ entre 3.785 antes de colocar GALONES. Adjunta foto y pulsa ACTUALIZAR GASTO.';
-      } else if (this.state.currentGastoCategory === 'VIATICOS') {
+      } else if (cat === 'UREA') {
+        msg = 'M4 Úrea: Selecciona proveedor, ingresa SERIE, N° DOC, GALONES y MONTO/COSTO, adjunta foto y pulsa ACTUALIZAR GASTO.';
+      } else if (['LAVADO', 'MANTENIMIENTO', 'PARCHADO', 'BALSA'].includes(cat)) {
+        msg = `M4 ${cat}: Ingresa SERIE, N° DOCUMENTO, PROVEEDOR (RUC/Nombre), MONTO, adjunta foto y pulsa ACTUALIZAR GASTO.`;
+      } else if (cat === 'VIATICOS') {
         msg = 'M2 Viáticos: Ingresa MONTO, observaciones, adjunta foto del comprobante y pulsa REGISTRAR GASTO.';
       } else {
         msg = 'M2 Peaje: Ingresa SERIE, N° DOCUMENTO, PROVEEDOR, MONTO, adjunta foto y pulsa REGISTRAR GASTO.';
       }
     } else if (isVisible('view-lista-gastos')) {
-      if (this.state.listaGastosFilter === 'GRIFO') {
-        const items = (r.gastos || []).filter(g => g.categoria === 'GRIFO');
+      const fCat = this.state.listaGastosFilter;
+      if (fCat && DEMORA_LINKED_CATEGORIES.includes(fCat)) {
+        const items = (r.gastos || []).filter(g => g.categoria === fCat);
+        const modTag = fCat === 'GRIFO' ? 'M3' : 'M4';
+        const motivoMatch = Object.keys(DEMORA_MOTIVO_TO_CATEGORY).find(k => DEMORA_MOTIVO_TO_CATEGORY[k] === fCat) || 'la demora correspondiente';
         msg = items.length
-          ? 'M3: Desliza el registro de GRIFO hacia la izquierda y pulsa "Editar" para completar el comprobante.'
-          : 'M3: Lista vacía porque falta registrar la Demora ("Demora por abastecimiento grifo"). Regresa y abre Demora.';
+          ? `${modTag}: Desliza el registro de ${fCat} hacia la izquierda y pulsa "Editar" (verde) o "Eliminar" (rojo).`
+          : `${modTag}: Lista vacía porque falta registrar la Demora ("${motivoMatch}"). Regresa y abre Demora.`;
       } else {
         msg = 'Historial de gastos registrados con fecha, hora, monto y comprobante.';
       }
     } else if (isVisible('view-demora')) {
       if (!this.state.activeDemoraId) {
-        msg = 'M3 (Paso 1): Elige Tipo ("Demora De Transporte"), Motivo ("Demora por abastecimiento grifo"), terminales, pon "." en Obs. y toca INICIO.';
+        msg = mod === 'M4'
+          ? 'M4 (Paso 1): Elige Tipo ("Demora De Transporte"), Motivo ("Demora por Lavado", "Fallas mecánicas", "Parchado de llantas", etc.), terminales, Obs. y toca INICIO.'
+          : 'M3 (Paso 1): Elige Tipo ("Demora De Transporte"), Motivo ("Demora por abastecimiento grifo"), terminales, pon "." en Obs. y toca INICIO.';
         document.getElementById('btn-demora-inicio')?.classList.add('highlight-step');
       } else {
-        msg = 'M3 (Paso 2): Al terminar de abastecer, toca la tarjeta rosa "FIN" para cerrar la demora.';
-        document.getElementById('btn-demora-fin')?.classList.add('highlight-step');
+        const pendingItem = (r.gastos || []).some(g => g.demoraId === this.state.activeDemoraId && g.estado === 'PENDIENTE');
+        if (pendingItem) {
+          msg = `${mod === 'M4' ? 'M4' : 'M3'} (Paso 2): Demora iniciada. Ve a Gastos, edita el registro PENDIENTE y luego vuelve aquí para tocar FIN.`;
+        } else {
+          msg = `${mod === 'M4' ? 'M4' : 'M3'} (Paso final): Al terminar, toca la tarjeta rosa "FIN" para cerrar la demora.`;
+          document.getElementById('btn-demora-fin')?.classList.add('highlight-step');
+        }
       }
     } else if (isVisible('view-perfil')) {
       msg = 'Aquí puedes consultar los datos del conductor y el vehículo asignado.';
@@ -2661,6 +2711,17 @@ const app = {
     const r = this.state.routes[this.state.activeRouteKey];
     if (r.status === 'COMPLETADO') return;
 
+    const openDemora = (r.demoras || []).find(d => !d.finHora);
+    if (openDemora || this.state.activeDemoraId) {
+      this.recordError(
+        'ERR_DEMORA_SIN_CERRAR',
+        'Intentó grabar Final de Ruta con una Demora sin cerrar (sin presionar FIN)',
+        `El conductor dejó una demora abierta (${openDemora?.motivo || 'en curso'}) sin registrar FIN antes de cerrar la ruta.`,
+        'GRAVE',
+        'P04_FIN_RUTA'
+      );
+    }
+
     const allEscalasDone = r.escalas.every(e => e.status === 'COMPLETADO');
     if (!allEscalasDone) {
       const pendingNames = r.escalas.filter(e => e.status !== 'COMPLETADO').map(e => e.name).join(', ');
@@ -2813,7 +2874,7 @@ const app = {
       this.showScreen('P02');
     } else if (mod === 'M2') {
       this.openGastosFromRoute(this.state.activeRouteKey || 'IDA');
-    } else if (mod === 'M3') {
+    } else if (mod === 'M3' || mod === 'M4') {
       this.goToDemora();
     }
   },
@@ -2929,9 +2990,9 @@ const app = {
 
   selectCategoriaGasto(categoria) {
     soundFx.tap();
-    // Video 3: Al tocar GRIFO desde el menú, va a Lista de gastos (GRIFO) donde se editan los registros creados por la Demora
-    if (categoria === 'GRIFO') {
-      this.openListaGastos('GRIFO', 'GASTOS-MENU');
+    // Videos 3 y 4: Categorías vinculadas a Demora abren Lista de gastos donde se editan/eliminan los ítems PENDIENTE creados por la Demora
+    if (DEMORA_LINKED_CATEGORIES.includes(categoria)) {
+      this.openListaGastos(categoria, 'GASTOS-MENU');
       return;
     }
     this.openGastoForm(categoria, null);
@@ -3097,7 +3158,9 @@ const app = {
 
   openProveedorModal(filterMode = null) {
     soundFx.tap();
-    this.state.proveedorModalFilter = filterMode || (this.state.currentGastoCategory === 'PEAJE' ? 'PEAJE' : null);
+    const cat = this.state.currentGastoCategory;
+    const autoFilter = ['PEAJE', 'GRIFO', 'LAVADO', 'MANTENIMIENTO'].includes(cat) ? cat : null;
+    this.state.proveedorModalFilter = filterMode || autoFilter;
     const qEl = document.getElementById('input-proveedor-search-query');
     if (qEl) qEl.value = '';
     this.renderProveedorList('');
@@ -3477,7 +3540,7 @@ const app = {
       ? 'El gasto ha sido actualizado.'
       : 'El gasto ha sido registrado y monto final actualizado';
     this.openExitoModal(msg, () => {
-      this.openListaGastos(isGrifo ? 'GRIFO' : null, 'GASTOS-MENU');
+      this.openListaGastos(DEMORA_LINKED_CATEGORIES.includes(cat) ? cat : null, 'GASTOS-MENU');
     });
   },
 
@@ -3502,15 +3565,18 @@ const app = {
 
     const items = (r.gastos || []).filter(g => !filterCategory || g.categoria === filterCategory);
 
-    // Regla Módulo 3: Si entra a GRIFO sin haber registrado Demora por abastecimiento grifo primero
-    if (filterCategory === 'GRIFO' && items.length === 0 && !r.grifoSinDemoraLogged) {
-      r.grifoSinDemoraLogged = true;
+    // Regla Módulos 3 y 4: Categorías vinculadas requieren registrar primero la Demora correspondiente
+    if (!r.gastoSinDemoraLogged) r.gastoSinDemoraLogged = {};
+    if (filterCategory && DEMORA_LINKED_CATEGORIES.includes(filterCategory) && items.length === 0 && !r.gastoSinDemoraLogged[filterCategory]) {
+      r.gastoSinDemoraLogged[filterCategory] = true;
+      const isGrifoCat = filterCategory === 'GRIFO';
+      const motivoReq = Object.keys(DEMORA_MOTIVO_TO_CATEGORY).find(k => DEMORA_MOTIVO_TO_CATEGORY[k] === filterCategory) || 'Demora correspondiente';
       this.recordError(
-        'ERR_GRIFO_SIN_DEMORA_PREVIA',
-        'Ingresó a Gasto GRIFO sin registrar primero la Demora',
-        'Módulo 3: Intentó registrar gasto de GRIFO sin haber iniciado primero la demora "Demora por abastecimiento grifo".',
+        isGrifoCat ? 'ERR_GRIFO_SIN_DEMORA_PREVIA' : `ERR_${filterCategory}_SIN_DEMORA_PREVIA`,
+        `Ingresó a Gasto ${filterCategory} sin registrar primero la Demora`,
+        `${isGrifoCat ? 'Módulo 3' : 'Módulo 4'}: Intentó registrar gasto de ${filterCategory} sin haber iniciado primero la demora "${motivoReq}".`,
         'GRAVE',
-        'GASTO_GRIFO'
+        `GASTO_${filterCategory}`
       );
     }
 
@@ -3528,9 +3594,14 @@ const app = {
     if (!container) return;
 
     if (!items.length) {
-      const hintHtml = filterCategory === 'GRIFO' && this.state.modoGuiado
+      const isDemoraLinked = filterCategory && DEMORA_LINKED_CATEGORIES.includes(filterCategory);
+      const motivoMatch = isDemoraLinked
+        ? (Object.keys(DEMORA_MOTIVO_TO_CATEGORY).find(k => DEMORA_MOTIVO_TO_CATEGORY[k] === filterCategory) || 'la demora correspondiente')
+        : '';
+      const modLabel = filterCategory === 'GRIFO' ? 'Módulo 3' : 'Módulo 4';
+      const hintHtml = isDemoraLinked && this.state.modoGuiado
         ? `<div class="mt-3 bg-amber-50 border border-amber-300 rounded-xl p-3 text-left text-[11px] text-amber-900">
-             <b>Módulo 3:</b> Para habilitar el registro en <b>GRIFO</b>, primero debes ir al menú <b>⋮ → Demora</b> y registrar una demora con motivo <i>"Demora por abastecimiento grifo"</i>.
+             <b>${modLabel}:</b> Para habilitar el registro en <b>${filterCategory}</b>, primero debes ir al menú <b>⋮ → Demora</b> y registrar una demora con motivo <i>"${motivoMatch}"</i>.
            </div>`
         : '';
       container.innerHTML = `
@@ -3557,7 +3628,7 @@ const app = {
         ? `<img src="${g.fotoUrl}" alt="Comprobante" class="w-11 h-12 rounded border border-slate-200 object-cover shrink-0">`
         : `<div class="w-9 h-9 rounded-full bg-slate-500 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-exclamation text-sm"></i></div>`;
 
-      const canSwipeEdit = g.categoria === 'GRIFO';
+      const canSwipeEdit = DEMORA_LINKED_CATEGORIES.includes(g.categoria);
       const innerCard = `
         <div class="${canSwipeEdit ? 'swipe-body' : ''} bg-white p-3 flex items-center justify-between space-x-2">
           <div class="space-y-1.5 min-w-0 flex-1">
@@ -3587,11 +3658,15 @@ const app = {
       }
 
       return `
-        <div class="swipe-row gasto-row gasto-swipe rounded-lg shadow-sm border border-slate-200 bg-white">
+        <div class="swipe-row gasto-row gasto-swipe-2 rounded-lg shadow-sm border border-slate-200 bg-white">
           <div class="swipe-btns">
             <button type="button" onclick="app.openEditGasto('${g.id}')" class="bg-[#43a047] hover:bg-[#388e3c] text-white px-2 font-medium text-[11px] flex flex-col items-center justify-center space-y-1">
               <i class="fa-solid fa-pencil text-sm"></i>
               <span>Editar</span>
+            </button>
+            <button type="button" onclick="app.deleteGastoItem('${g.id}')" class="bg-[#e53935] hover:bg-[#c62828] text-white px-2 font-medium text-[11px] flex flex-col items-center justify-center space-y-1">
+              <i class="fa-solid fa-trash text-sm"></i>
+              <span>Eliminar</span>
             </button>
           </div>
           ${innerCard}
@@ -3608,6 +3683,23 @@ const app = {
     const g = (r.gastos || []).find(item => item.id === gastoId);
     if (!g) return;
     this.openGastoForm(g.categoria, g);
+  },
+
+  deleteGastoItem(gastoId) {
+    this.closeAllSwipes();
+    const r = this.state.routes[this.state.activeRouteKey];
+    const g = (r.gastos || []).find(item => item.id === gastoId);
+    if (!g) return;
+    this.showAndroidAlert(
+      'Alerta',
+      `¿Está seguro de eliminar este registro de ${g.categoria}?`,
+      true,
+      () => {
+        r.gastos = (r.gastos || []).filter(item => item.id !== gastoId);
+        this.syncRouteGalonesUI(this.state.activeRouteKey);
+        this.openListaGastos(this.state.listaGastosFilter, this.state.listaGastosReturnScreen || 'GASTOS-MENU');
+      }
+    );
   },
 
   // ================== MÓDULO 3: DEMORAS Y VÍNCULO CON GRIFO ==================
@@ -3713,12 +3805,13 @@ const app = {
     r.demoras.unshift(demora);
     this.state.activeDemoraId = demora.id;
 
-    // Regla clave del Video 3: Demora por abastecimiento grifo crea automáticamente el apartado PENDIENTE en GRIFO
-    if (motivo === 'Demora por abastecimiento grifo') {
+    // Regla clave Videos 3 y 4: Demoras de Grifo, Lavado, Mantenimiento, Parchado, Úrea y Balsa crean su apartado PENDIENTE en Lista de gastos
+    const linkedCategory = DEMORA_MOTIVO_TO_CATEGORY[motivo];
+    if (linkedCategory) {
       if (!r.gastos) r.gastos = [];
       r.gastos.unshift({
-        id: `grifo_${Date.now()}`,
-        categoria: 'GRIFO',
+        id: `${linkedCategory.toLowerCase()}_${Date.now()}`,
+        categoria: linkedCategory,
         modalidad: 'CONTADO',
         tipoDoc: 'FA',
         serie: '',
