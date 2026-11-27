@@ -1,5 +1,5 @@
 // Service Worker para modo offline y PWA del Simulador Shalom Choferes
-const CACHE_NAME = 'shalom-choferes-v23';
+const CACHE_NAME = 'shalom-choferes-v24';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -24,16 +24,16 @@ const ASSETS_TO_CACHE = [
   './assets/fonts/Inter-Medium.ttf',
   './assets/fonts/Inter-SemiBold.ttf',
   './assets/fonts/Inter-Bold.ttf',
-  './assets/fonts/Inter-ExtraBold.ttf',
-  'https://cdn.tailwindcss.com',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
+  './assets/fonts/Inter-ExtraBold.ttf'
 ];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(ASSETS_TO_CACHE);
+      return Promise.allSettled(
+        ASSETS_TO_CACHE.map(url => cache.add(url))
+      );
     })
   );
 });

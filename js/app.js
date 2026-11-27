@@ -919,7 +919,7 @@ const app = {
     if ('caches' in window) {
       caches.keys().then(keys => {
         keys.forEach(k => {
-          if (k !== 'shalom-choferes-v23') {
+          if (k !== 'shalom-choferes-v24') {
             caches.delete(k);
           }
         });
@@ -934,7 +934,7 @@ const app = {
           window.location.reload();
         }
       });
-      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+      navigator.serviceWorker.register('./sw.js?v=24', { updateViaCache: 'none' }).then(reg => {
         reg.update();
       }).catch(err => {
         console.log('SW no registrado:', err);
@@ -1424,6 +1424,10 @@ const app = {
       if (el) el.classList.add('hidden');
     });
     const norm = screenId.toLowerCase();
+    const quickBar = document.getElementById('quick-modules-bar');
+    if (quickBar) {
+      quickBar.classList.toggle('hidden', norm === 'login');
+    }
     if (norm === 'perfil') {
       this.renderPerfilView();
     }
@@ -2788,10 +2792,32 @@ const app = {
     }
 
     this.updateRouteSwipeActions(key);
+    if (key === 'IDA') {
+      this.updateRouteSwipeActions('RET');
+    }
     this.setupP04();
   },
 
   // ================== ACCIONES SWIPE EXTRA MÓDULO 1 ==================
+  async launchTrainingModule(mod) {
+    soundFx.tap();
+    const loginView = document.getElementById('view-login');
+    if (loginView && !loginView.classList.contains('hidden')) {
+      this.fillQuickLogin('99999999');
+      await this.loginSubmit();
+      this.closeModalHola();
+    }
+    this.state.modoGuiado = true;
+    this.setGuideModule(mod);
+    if (mod === 'M1') {
+      this.showScreen('P02');
+    } else if (mod === 'M2') {
+      this.openGastosFromRoute(this.state.activeRouteKey || 'IDA');
+    } else if (mod === 'M3') {
+      this.goToDemora();
+    }
+  },
+
   updateRouteSwipeActions(routeKey) {
     const k = routeKey.toLowerCase();
     const card = document.getElementById(`card-p02-${k}`);
@@ -2801,13 +2827,18 @@ const app = {
     const r = this.state.routes[routeKey];
     if (!card || !r) return;
 
-    if (r.status === 'PROCESO') {
+    if (r.status === 'PENDIENTE' || r.status === 'PROCESO') {
       card.classList.add('multi-3');
       btnGastos?.classList.remove('hidden');
       btnRelevos?.classList.remove('hidden');
       if (btnIng) {
-        btnIng.classList.remove('bg-[#2196F3]', 'hover:bg-[#1E88E5]');
-        btnIng.classList.add('bg-[#43a047]', 'hover:bg-[#388e3c]');
+        if (r.status === 'PROCESO') {
+          btnIng.classList.remove('bg-[#2196F3]', 'hover:bg-[#1E88E5]');
+          btnIng.classList.add('bg-[#43a047]', 'hover:bg-[#388e3c]');
+        } else {
+          btnIng.classList.remove('bg-[#43a047]', 'hover:bg-[#388e3c]');
+          btnIng.classList.add('bg-[#2196F3]', 'hover:bg-[#1E88E5]');
+        }
       }
     } else {
       card.classList.remove('multi-3');

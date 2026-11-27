@@ -525,6 +525,22 @@ html, body {
         </button>
       </div>
 
+      <!-- Barra Rápida de Módulos (visible tras iniciar sesión) -->
+      <div id="quick-modules-bar" class="hidden bg-slate-900 text-white px-2.5 py-1.5 flex items-center justify-between gap-1.5 z-20 shrink-0 border-b border-slate-700">
+        <button type="button" id="btn-quick-m1" onclick="app.launchTrainingModule('M1')" class="flex-1 py-1 px-1.5 rounded-md bg-rose-600/90 hover:bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center space-x-1 shadow-sm truncate">
+          <span class="w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+          <span class="truncate">M1: Ruta</span>
+        </button>
+        <button type="button" id="btn-quick-m2" onclick="app.launchTrainingModule('M2')" class="flex-1 py-1 px-1.5 rounded-md bg-emerald-600/90 hover:bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center space-x-1 shadow-sm truncate">
+          <span class="w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+          <span class="truncate">M2: Gastos</span>
+        </button>
+        <button type="button" id="btn-quick-m3" onclick="app.launchTrainingModule('M3')" class="flex-1 py-1 px-1.5 rounded-md bg-blue-600/90 hover:bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center space-x-1 shadow-sm truncate">
+          <span class="w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+          <span class="truncate">M3: Demora/Grifo</span>
+        </button>
+      </div>
+
       <!-- Banner Asistente de Capacitación (Paso a Paso) -->
       <div id="training-guide-banner" class="training-assistant-banner" style="display: none;">
         <div class="flex items-center space-x-2 min-w-0 flex-1">
@@ -550,7 +566,7 @@ html, body {
 
           <div class="flex flex-col items-center space-y-6 my-auto w-full max-w-xs mx-auto">
             <div class="w-full text-left pl-2">
-              <span class="text-xs text-white/95 font-medium tracking-wide">version: 2.5.5</span>
+              <span class="text-xs text-white/95 font-medium tracking-wide">version: 2.5.8</span>
             </div>
 
             <div class="py-2 flex flex-col items-center w-full">
@@ -702,17 +718,17 @@ html, body {
 
           <div class="scroll-area p-3 space-y-3 pb-16">
             <!-- TARJETA RUTA IDA -->
-            <div id="card-p02-ida" class="swipe-row rounded-xl shadow-sm border border-slate-200">
+            <div id="card-p02-ida" class="swipe-row multi-3 rounded-xl shadow-sm border border-slate-200">
               <div class="swipe-btns">
                 <button id="btn-swipe-ida-ingresar" onclick="app.actionProgramacionIngresar('IDA')" class="bg-[#2196F3] hover:bg-[#1E88E5] text-white px-2 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
                   <i class="fa-solid fa-arrow-right text-sm"></i>
                   <span>INGRESAR</span>
                 </button>
-                <button id="btn-swipe-ida-gastos" onclick="app.openGastosFromRoute('IDA')" class="hidden bg-[#388e3c] hover:bg-[#2e7d32] text-white px-1 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
+                <button id="btn-swipe-ida-gastos" onclick="app.openGastosFromRoute('IDA')" class="bg-[#388e3c] hover:bg-[#2e7d32] text-white px-1 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
                   <i class="fa-solid fa-dollar-sign text-sm"></i>
                   <span>GASTOS</span>
                 </button>
-                <button id="btn-swipe-ida-relevos" onclick="app.openRelevosInfo('IDA')" class="hidden bg-[#1976D2] hover:bg-[#1565C0] text-white px-1 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
+                <button id="btn-swipe-ida-relevos" onclick="app.openRelevosInfo('IDA')" class="bg-[#1976D2] hover:bg-[#1565C0] text-white px-1 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
                   <i class="fa-solid fa-id-card text-sm"></i>
                   <span>RELEVOS</span>
                 </button>
@@ -1422,10 +1438,46 @@ html, body {
               <p class="driver-header-subtitle text-[10px] text-blue-200 truncate">41422665 - EDWIN MELCHOR GALARZA AMARILLO</p>
             </div>
           </header>
-          <div class="scroll-area p-4 space-y-3 text-xs">
+          <div class="scroll-area p-4 space-y-3 text-xs pb-20">
             <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-slate-700 space-y-1">
-              <div class="font-bold text-app-header">Estaciones de Abastecimiento Autorizadas</div>
-              <p class="text-[11px] text-slate-600">Consulte los grifos asignados en su ruta activa para abastecimiento de combustible y Urea.</p>
+              <div class="font-bold text-app-header flex items-center space-x-1.5">
+                <i class="fa-solid fa-gas-pump text-blue-600"></i>
+                <span>Estaciones Autorizadas (Diésel y GNV/GNL)</span>
+              </div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Recuerda: antes de registrar un gasto de Grifo, debes registrar la <b>Demora por abastecimiento grifo</b>. Para <b>GNV / GNL</b>, divide los <b>m³ ÷ 3.785</b> para obtener los galones.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2">
+              <button type="button" onclick="app.goToDemora()" class="w-full py-2.5 px-3 bg-app-header hover:bg-blue-900 text-white font-bold rounded-lg text-xs shadow flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-clock"></i>
+                <span>1. Registrar Demora de Abastecimiento</span>
+              </button>
+              <button type="button" onclick="app.openListaGastos('GRIFO', 'P01')" class="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs shadow flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-receipt"></i>
+                <span>2. Ir a Gastos → Grifo</span>
+              </button>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <h3 class="text-[11px] font-bold text-slate-700 uppercase">Catálogo de Grifos Frecuentes</h3>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-0.5">
+                <div class="font-bold text-slate-800 text-[11px]">20512528458 - COESTI S.A. (PRIMAX)</div>
+                <div class="text-[10px] text-slate-500">Combustible: MAX-D DIÉSEL B5 S50 UV (Galones directos)</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-0.5">
+                <div class="font-bold text-slate-800 text-[11px]">20601717591 - INVERSIONES CHICLAYO E HIJOS S.A.C.</div>
+                <div class="text-[10px] text-slate-500">Combustible: Diésel / Vale Crédito / Factura</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-0.5">
+                <div class="font-bold text-slate-800 text-[11px]">20504743307 - GAZEL PERU S.A.C. (GNV / GNL)</div>
+                <div class="text-[10px] text-amber-700 font-semibold">GNV/GNL: Convertir m³ ÷ 3.785 antes de registrar galones</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-0.5">
+                <div class="font-bold text-slate-800 text-[11px]">20516724749 - EVA ENERGY S.A.C. (GNL)</div>
+                <div class="text-[10px] text-amber-700 font-semibold">GNL: Convertir m³ ÷ 3.785 antes de registrar galones</div>
+              </div>
             </div>
           </div>
         </div>
@@ -3310,7 +3362,7 @@ const app = {
     if ('caches' in window) {
       caches.keys().then(keys => {
         keys.forEach(k => {
-          if (k !== 'shalom-choferes-v23') {
+          if (k !== 'shalom-choferes-v24') {
             caches.delete(k);
           }
         });
@@ -3325,7 +3377,7 @@ const app = {
           window.location.reload();
         }
       });
-      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+      navigator.serviceWorker.register('./sw.js?v=24', { updateViaCache: 'none' }).then(reg => {
         reg.update();
       }).catch(err => {
         console.log('SW no registrado:', err);
@@ -3815,6 +3867,10 @@ const app = {
       if (el) el.classList.add('hidden');
     });
     const norm = screenId.toLowerCase();
+    const quickBar = document.getElementById('quick-modules-bar');
+    if (quickBar) {
+      quickBar.classList.toggle('hidden', norm === 'login');
+    }
     if (norm === 'perfil') {
       this.renderPerfilView();
     }
@@ -5179,10 +5235,32 @@ const app = {
     }
 
     this.updateRouteSwipeActions(key);
+    if (key === 'IDA') {
+      this.updateRouteSwipeActions('RET');
+    }
     this.setupP04();
   },
 
   // ================== ACCIONES SWIPE EXTRA MÓDULO 1 ==================
+  async launchTrainingModule(mod) {
+    soundFx.tap();
+    const loginView = document.getElementById('view-login');
+    if (loginView && !loginView.classList.contains('hidden')) {
+      this.fillQuickLogin('99999999');
+      await this.loginSubmit();
+      this.closeModalHola();
+    }
+    this.state.modoGuiado = true;
+    this.setGuideModule(mod);
+    if (mod === 'M1') {
+      this.showScreen('P02');
+    } else if (mod === 'M2') {
+      this.openGastosFromRoute(this.state.activeRouteKey || 'IDA');
+    } else if (mod === 'M3') {
+      this.goToDemora();
+    }
+  },
+
   updateRouteSwipeActions(routeKey) {
     const k = routeKey.toLowerCase();
     const card = document.getElementById(`card-p02-${k}`);
@@ -5192,13 +5270,18 @@ const app = {
     const r = this.state.routes[routeKey];
     if (!card || !r) return;
 
-    if (r.status === 'PROCESO') {
+    if (r.status === 'PENDIENTE' || r.status === 'PROCESO') {
       card.classList.add('multi-3');
       btnGastos?.classList.remove('hidden');
       btnRelevos?.classList.remove('hidden');
       if (btnIng) {
-        btnIng.classList.remove('bg-[#2196F3]', 'hover:bg-[#1E88E5]');
-        btnIng.classList.add('bg-[#43a047]', 'hover:bg-[#388e3c]');
+        if (r.status === 'PROCESO') {
+          btnIng.classList.remove('bg-[#2196F3]', 'hover:bg-[#1E88E5]');
+          btnIng.classList.add('bg-[#43a047]', 'hover:bg-[#388e3c]');
+        } else {
+          btnIng.classList.remove('bg-[#43a047]', 'hover:bg-[#388e3c]');
+          btnIng.classList.add('bg-[#2196F3]', 'hover:bg-[#1E88E5]');
+        }
       }
     } else {
       card.classList.remove('multi-3');
