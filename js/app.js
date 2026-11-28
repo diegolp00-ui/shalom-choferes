@@ -934,7 +934,7 @@ const app = {
     if ('caches' in window) {
       caches.keys().then(keys => {
         keys.forEach(k => {
-          if (k !== 'shalom-choferes-v25') {
+          if (k !== 'shalom-choferes-v26') {
             caches.delete(k);
           }
         });
@@ -949,7 +949,7 @@ const app = {
           window.location.reload();
         }
       });
-      navigator.serviceWorker.register('./sw.js?v=25', { updateViaCache: 'none' }).then(reg => {
+      navigator.serviceWorker.register('./sw.js?v=26', { updateViaCache: 'none' }).then(reg => {
         reg.update();
       }).catch(err => {
         console.log('SW no registrado:', err);
@@ -1472,6 +1472,19 @@ const app = {
   showVideoModal() {
     soundFx.tap();
     document.getElementById('modal-videos').classList.remove('hidden');
+  },
+
+  setVideosTab(tab) {
+    soundFx.tap();
+    const isTrans = tab !== 'distribucion';
+    document.getElementById('videos-panel-transporte')?.classList.toggle('hidden', !isTrans);
+    document.getElementById('videos-panel-distribucion')?.classList.toggle('hidden', isTrans);
+    const btnT = document.getElementById('btn-videos-tab-transporte');
+    const btnD = document.getElementById('btn-videos-tab-distribucion');
+    const activeCls = 'py-1.5 px-2 rounded-md text-[11px] font-bold bg-app-header text-white shadow-sm';
+    const inactiveCls = 'py-1.5 px-2 rounded-md text-[11px] font-bold text-slate-600 hover:bg-white/70';
+    if (btnT) btnT.className = isTrans ? activeCls : inactiveCls;
+    if (btnD) btnD.className = isTrans ? inactiveCls : activeCls;
   },
 
   openEvaluacionModal() {
