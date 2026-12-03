@@ -842,6 +842,67 @@ html, body {
               </div>
             </div>
 
+            <!-- TARJETA RUTA PROVINCIA (TRUJILLO CON ESCALA CHIMBOTE - RELEVO) -->
+            <div id="card-p02-prov" class="swipe-row multi-3 rounded-xl shadow-sm border border-blue-200">
+              <div class="swipe-btns">
+                <button id="btn-swipe-prov-ingresar" onclick="app.actionProgramacionIngresar('PROV')" class="bg-[#2196F3] hover:bg-[#1E88E5] text-white px-2 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
+                  <i class="fa-solid fa-arrow-right text-sm"></i>
+                  <span>INGRESAR</span>
+                </button>
+                <button id="btn-swipe-prov-gastos" onclick="app.openGastosFromRoute('PROV')" class="bg-[#388e3c] hover:bg-[#2e7d32] text-white px-1 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
+                  <i class="fa-solid fa-dollar-sign text-sm"></i>
+                  <span>GASTOS</span>
+                </button>
+                <button id="btn-swipe-prov-relevos" onclick="app.openRelevosInfo('PROV')" class="bg-[#1976D2] hover:bg-[#1565C0] text-white px-1 font-medium text-[10px] flex flex-col items-center justify-center space-y-1">
+                  <i class="fa-solid fa-id-card text-sm"></i>
+                  <span>RELEVOS</span>
+                </button>
+              </div>
+
+              <div onclick="app.handleCardClick(event, 'PROV')" class="swipe-body p-3 space-y-2 hover:bg-slate-50 active:bg-slate-100">
+                <div class="flex justify-between items-start gap-1">
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <span class="px-2 py-0.5 rounded bg-app-slateTag text-white text-[10px] font-bold">
+                      PROV - HUACHIPA CO - TRUJILLO
+                    </span>
+                    <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[9px] font-extrabold">
+                      PROVINCIA
+                    </span>
+                  </div>
+                  <span id="badge-p02-prov" class="px-2 py-0.5 rounded text-[10px] font-black bg-app-fucsia text-white shrink-0">
+                    PENDIENTE
+                  </span>
+                </div>
+
+                <div class="flex justify-between text-[11px] text-slate-700">
+                  <span class="flex items-center space-x-1">
+                    <i class="fa-regular fa-calendar text-slate-500"></i>
+                    <b id="p02-prov-fecha">2026-06-19 21:00:00</b>
+                  </span>
+                  <div class="text-right text-[10px] text-blue-700 font-mono font-bold leading-tight">
+                    <div id="p02-prov-placa">BFS-863</div>
+                    <div>N°: 948910</div>
+                  </div>
+                </div>
+
+                <div class="text-[11px] text-slate-600 font-mono space-y-0.5">
+                  <div>&rsaquo; ORIGEN: <b class="text-slate-800">HPACO</b></div>
+                  <div>&rsaquo; ESCALA: <b class="text-slate-800">CHIMBOTE</b></div>
+                  <div>&rsaquo; DESTINO: <b class="text-slate-800">TRUJILLO</b></div>
+                </div>
+
+                <div class="grid grid-cols-2 text-[10px] text-blue-700 font-mono pt-0.5 border-t border-slate-100">
+                  <div>GALONES: <b id="lbl-p02-prov-galones" class="text-slate-800">0</b></div>
+                  <div class="text-right">DIF. KM: <b id="lbl-p02-prov-difkm" class="text-slate-800">0</b></div>
+                </div>
+
+                <div id="p02-prov-details-closed" class="hidden text-[10px] text-slate-500 font-mono pt-1 border-t border-slate-100">
+                  <div>INICIO: <b id="lbl-p02-prov-kmin">0 Km</b> &bull; FINAL: <b id="lbl-p02-prov-kmfin">0 Km</b></div>
+                  <div>DURACION: <b>9:30:00</b> &bull; DIF. KM: <b id="lbl-p02-prov-difkm-closed">0</b></div>
+                </div>
+              </div>
+            </div>
+
             <!-- TARJETAS HISTÓRICAS COMPLETADAS (Fiel al video oficial Frame 7) -->
             <div class="rounded-xl shadow-sm border border-slate-200 bg-white p-3 space-y-1.5 opacity-80">
               <div class="flex justify-between items-start">
@@ -3335,6 +3396,7 @@ const TERMINALES_LIST = [
   'EMANCIPACION CO DOS DE MAYO',
   'AV MEXICO CO',
   'AV. LAS PALMERAS',
+  'CHIMBOTE',
   'TRUJILLO'
 ];
 
@@ -3375,6 +3437,27 @@ function getFreshRoutes(isDemo) {
       escalas: [
         { name: 'AV. LA MARINA', isOrigin: true, isDest: false, status: 'PENDIENTE', km: '', llegada: null, salida: null, precinto: '', embarcados: 370, grt: 368, llegadaPrev: '--:--', salidaPrev: '15:00' },
         { name: 'HUACHIPA CO', isOrigin: false, isDest: true, status: 'PENDIENTE', km: '', llegada: null, salida: null, precinto: '', embarcados: 0, grt: 0, llegadaPrev: '15:30', salidaPrev: '--:--' }
+      ]
+    },
+    PROV: {
+      title: 'PROV - HUACHIPA CO - CHIMBOTE - TRUJILLO',
+      progNumber: '948910',
+      isProvincia: true,
+      status: 'PENDIENTE',
+      kmInicio: '',
+      kmFin: '',
+      candados: '',
+      candadosFin: '',
+      montoInicial: 0,
+      evidenciaAdjuntada: false,
+      gastos: [],
+      demoras: [],
+      relevos: [],
+      gastoSinDemoraLogged: {},
+      escalas: [
+        { name: 'HUACHIPA CO', isOrigin: true, isDest: false, status: 'PENDIENTE', km: '', llegada: null, salida: null, precinto: '2', embarcados: 185, grt: 180, llegadaPrev: '--:--', salidaPrev: '21:00' },
+        { name: 'CHIMBOTE', isOrigin: false, isDest: false, status: 'PENDIENTE', km: '', llegada: null, salida: null, precinto: '', embarcados: 0, grt: 0, llegadaPrev: '03:30', salidaPrev: '04:00' },
+        { name: 'TRUJILLO', isOrigin: false, isDest: true, status: 'PENDIENTE', km: '', llegada: null, salida: null, precinto: '', embarcados: 0, grt: 0, llegadaPrev: '06:30', salidaPrev: '--:--' }
       ]
     }
   };
@@ -3430,7 +3513,7 @@ const app = {
     if ('caches' in window) {
       caches.keys().then(keys => {
         keys.forEach(k => {
-          if (k !== 'shalom-choferes-v26') {
+          if (k !== 'shalom-choferes-v27') {
             caches.delete(k);
           }
         });
@@ -3445,7 +3528,7 @@ const app = {
           window.location.reload();
         }
       });
-      navigator.serviceWorker.register('./sw.js?v=26', { updateViaCache: 'none' }).then(reg => {
+      navigator.serviceWorker.register('./sw.js?v=27', { updateViaCache: 'none' }).then(reg => {
         reg.update();
       }).catch(err => {
         console.log('SW no registrado:', err);
@@ -3815,13 +3898,17 @@ const app = {
     // Tarjetas en P02
     const p02IdaFecha = document.getElementById('p02-ida-fecha');
     const p02RetFecha = document.getElementById('p02-ret-fecha');
+    const p02ProvFecha = document.getElementById('p02-prov-fecha');
     const p02IdaPlaca = document.getElementById('p02-ida-placa');
     const p02RetPlaca = document.getElementById('p02-ret-placa');
+    const p02ProvPlaca = document.getElementById('p02-prov-placa');
 
     if (p02IdaFecha) p02IdaFecha.innerText = isDemo ? '2026-06-19 10:00:00' : `${dateStr} 10:00:00`;
     if (p02RetFecha) p02RetFecha.innerText = isDemo ? '2026-06-19 12:50:06' : `${dateStr} 12:50:06`;
+    if (p02ProvFecha) p02ProvFecha.innerText = isDemo ? '2026-06-19 21:00:00' : `${dateStr} 21:00:00`;
     if (p02IdaPlaca) p02IdaPlaca.innerText = placa;
     if (p02RetPlaca) p02RetPlaca.innerText = placa;
+    if (p02ProvPlaca) p02ProvPlaca.innerText = placa;
 
     // Resetear badges y botones swipe de tarjetas en P02
     const badgeIda = document.getElementById('badge-p02-ida');
@@ -3834,19 +3921,30 @@ const app = {
       badgeRet.innerText = 'BLOQUEADO';
       badgeRet.className = 'px-2 py-0.5 rounded text-[10px] font-black bg-slate-300 text-slate-600';
     }
+    const badgeProv = document.getElementById('badge-p02-prov');
+    if (badgeProv) {
+      badgeProv.innerText = 'PENDIENTE';
+      badgeProv.className = 'px-2 py-0.5 rounded text-[10px] font-black bg-app-fucsia text-white shrink-0';
+    }
     document.getElementById('card-p02-ret')?.classList.add('opacity-60');
     document.getElementById('p02-ida-details-closed')?.classList.add('hidden');
     document.getElementById('p02-ret-details-closed')?.classList.add('hidden');
+    document.getElementById('p02-prov-details-closed')?.classList.add('hidden');
     const difIda = document.getElementById('lbl-p02-ida-difkm');
     if (difIda) difIda.innerText = '0';
     const difRet = document.getElementById('lbl-p02-ret-difkm');
     if (difRet) difRet.innerText = '0';
+    const difProv = document.getElementById('lbl-p02-prov-difkm');
+    if (difProv) difProv.innerText = '0';
     const galIda = document.getElementById('lbl-p02-ida-galones');
     if (galIda) galIda.innerText = '0';
     const galRet = document.getElementById('lbl-p02-ret-galones');
     if (galRet) galRet.innerText = '0';
+    const galProv = document.getElementById('lbl-p02-prov-galones');
+    if (galProv) galProv.innerText = '0';
     this.updateRouteSwipeActions('IDA');
     this.updateRouteSwipeActions('RET');
+    this.updateRouteSwipeActions('PROV');
 
     // Datos de Chofer 1 en P04 (Inicio y Fin de Ruta)
     const p04Dni = document.getElementById('p04-driver-dni');
@@ -4452,11 +4550,18 @@ const app = {
     const r = this.state.routes[this.state.activeRouteKey];
     const hTitle = document.getElementById('p04-header-title');
     if (hTitle) {
-      hTitle.innerText = this.state.activeRouteKey === 'IDA' ? 'IDA - HUACHIPA CO - LA MA...' : 'RET - LA MARINA - HUACHIPA 1';
+      if (this.state.activeRouteKey === 'IDA') {
+        hTitle.innerText = 'IDA - HUACHIPA CO - LA MA...';
+      } else if (this.state.activeRouteKey === 'PROV') {
+        hTitle.innerText = 'PROV - HUACHIPA CO - TRUJILLO';
+      } else {
+        hTitle.innerText = 'RET - LA MARINA - HUACHIPA 1';
+      }
     }
     const hSub = document.getElementById('p04-header-sub');
     if (hSub) {
-      hSub.innerText = `- ${this.state.driverPlaca || 'BFS-863'} - ${this.getNowDateStr()} 10:00:00`;
+      const horaProg = this.state.activeRouteKey === 'PROV' ? '21:00:00' : '10:00:00';
+      hSub.innerText = `- ${this.state.driverPlaca || 'BFS-863'} - ${this.getNowDateStr()} ${horaProg}`;
     }
 
     const kmIn = document.getElementById('input-p04-km-inicio');
@@ -4586,23 +4691,14 @@ const app = {
     if (p04InFecha) p04InFecha.innerText = this.getNowDateStr();
     if (p04InHora) p04InHora.innerText = this.state.isDemoMode ? '10:20:20' : this.getNowTimeStr(true);
 
-    if (this.state.activeRouteKey === 'IDA') {
-      const badge = document.getElementById('badge-p02-ida');
-      if (badge) {
-        badge.innerText = 'PROCESO';
-        badge.className = 'px-2 py-0.5 rounded text-[10px] font-black bg-app-ambar text-white';
-      }
-      const difKm = document.getElementById('lbl-p02-ida-difkm');
-      if (difKm) difKm.innerText = `${r.kmInicio}`;
-    } else {
-      const badge = document.getElementById('badge-p02-ret');
-      if (badge) {
-        badge.innerText = 'PROCESO';
-        badge.className = 'px-2 py-0.5 rounded text-[10px] font-black bg-app-ambar text-white';
-      }
-      const difKm = document.getElementById('lbl-p02-ret-difkm');
-      if (difKm) difKm.innerText = `${r.kmInicio}`;
+    const k = this.state.activeRouteKey.toLowerCase();
+    const badge = document.getElementById(`badge-p02-${k}`);
+    if (badge) {
+      badge.innerText = 'PROCESO';
+      badge.className = 'px-2 py-0.5 rounded text-[10px] font-black bg-app-ambar text-white shrink-0';
     }
+    const difKm = document.getElementById(`lbl-p02-${k}-difkm`);
+    if (difKm) difKm.innerText = `${r.kmInicio}`;
 
     this.updateRouteSwipeActions(this.state.activeRouteKey);
     this.setupP04();
@@ -5318,6 +5414,7 @@ const app = {
 
     const diff = Math.max(0, Number(r.kmFin) - Number(r.kmInicio));
 
+    const k = key.toLowerCase();
     if (key === 'IDA') {
       // Desbloquear RETORNO (Lámina 62)
       const rRet = this.state.routes.RET;
@@ -5333,33 +5430,20 @@ const app = {
         badgeRet.innerText = 'PENDIENTE';
         badgeRet.className = 'px-2 py-0.5 rounded text-[10px] font-black bg-app-fucsia text-white';
       }
-
-      const badgeIda = document.getElementById('badge-p02-ida');
-      if (badgeIda) {
-        badgeIda.innerText = 'COMPLETADO';
-        badgeIda.className = 'px-2 py-0.5 rounded text-[10px] font-black bg-app-verde text-white';
-      }
-      const kminEl = document.getElementById('lbl-p02-ida-kmin');
-      const kmfinEl = document.getElementById('lbl-p02-ida-kmfin');
-      const difClosedEl = document.getElementById('lbl-p02-ida-difkm-closed');
-      if (kminEl) kminEl.innerText = `${r.kmInicio} Km`;
-      if (kmfinEl) kmfinEl.innerText = `${r.kmFin} Km`;
-      if (difClosedEl) difClosedEl.innerText = `${diff}`;
-      document.getElementById('p02-ida-details-closed')?.classList.remove('hidden');
-    } else {
-      const badgeRet = document.getElementById('badge-p02-ret');
-      if (badgeRet) {
-        badgeRet.innerText = 'COMPLETADO';
-        badgeRet.className = 'px-2 py-0.5 rounded text-[10px] font-black bg-app-verde text-white';
-      }
-      const kminEl = document.getElementById('lbl-p02-ret-kmin');
-      const kmfinEl = document.getElementById('lbl-p02-ret-kmfin');
-      const difClosedEl = document.getElementById('lbl-p02-ret-difkm-closed');
-      if (kminEl) kminEl.innerText = `${r.kmInicio} Km`;
-      if (kmfinEl) kmfinEl.innerText = `${r.kmFin} Km`;
-      if (difClosedEl) difClosedEl.innerText = `${diff}`;
-      document.getElementById('p02-ret-details-closed')?.classList.remove('hidden');
     }
+
+    const badgeCur = document.getElementById(`badge-p02-${k}`);
+    if (badgeCur) {
+      badgeCur.innerText = 'COMPLETADO';
+      badgeCur.className = 'px-2 py-0.5 rounded text-[10px] font-black bg-app-verde text-white shrink-0';
+    }
+    const kminEl = document.getElementById(`lbl-p02-${k}-kmin`);
+    const kmfinEl = document.getElementById(`lbl-p02-${k}-kmfin`);
+    const difClosedEl = document.getElementById(`lbl-p02-${k}-difkm-closed`);
+    if (kminEl) kminEl.innerText = `${r.kmInicio} Km`;
+    if (kmfinEl) kmfinEl.innerText = `${r.kmFin} Km`;
+    if (difClosedEl) difClosedEl.innerText = `${diff}`;
+    document.getElementById(`p02-${k}-details-closed`)?.classList.remove('hidden');
 
     this.updateRouteSwipeActions(key);
     if (key === 'IDA') {
@@ -5429,7 +5513,11 @@ const app = {
     const r = this.state.routes[rk];
     const txt = document.getElementById('modal-relevo-text');
     if (txt && r) {
-      txt.innerText = `Programación ${r.title}: No se registran relevos asignados en este turno.`;
+      if (r.isProvincia) {
+        txt.innerText = `Programación provincial ${r.title}: Ruta habilitada para relevo de conductor (origen Huachipa CO, escala Chimbote, destino Trujillo).`;
+      } else {
+        txt.innerText = `Programación ${r.title}: No se registran relevos asignados en este turno.`;
+      }
     }
     document.getElementById('modal-relevo-info')?.classList.remove('hidden');
   },
